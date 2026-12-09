@@ -33,7 +33,11 @@ final class Application
             foreach ($explodedPath as $index => $pathElement) {
                 if (str_starts_with($pathElement, '{')) {
                     $explodedPathElement = explode(':', trim(trim($pathElement, '}'), '{'));
-                    $parameters[] = ['name' => $explodedPathElement[0], 'type' => $explodedPathElement[1], 'value' => $explodedRequestPath[$index]];
+                    $type = 'string';
+                    if (isset($explodedPathElement[1])) {
+                        $type = $explodedPathElement[1];
+                    }
+                    $parameters[] = ['type' => $type, 'value' => $explodedRequestPath[$index]];
                     continue;
                 }
 
@@ -61,7 +65,7 @@ final class Application
         if ('int' === $type) {
             return (int) $value;
         }
-        
+
         throw new InvalidArgumentException("Unsupported type $type");
     }
 }
