@@ -15,7 +15,7 @@ final class RoutesRegisterer
 
     public static function register(): array
     {
-        $routes = [];
+        $routes = ['GET' => [], 'POST' => []];
         $controllerDirectory = '../src/Controller/';
         $controllerFiles = glob($controllerDirectory . '*.php');
         
@@ -35,7 +35,8 @@ final class RoutesRegisterer
                 if (false === empty($method->getAttributes(Route::class))) {
                     $attributes = $method->getAttributes(Route::class);
                     foreach ($attributes as $attribute) {
-                        $routes[$attribute->newInstance()->path] = [new $controller(), $method->getName()];
+                        $instance = $attribute->newInstance();
+                        $routes[$instance->method][$instance->path] = [new $controller(), $method->getName()];
                         continue 2;
                     }
                 }
@@ -51,7 +52,7 @@ final class RoutesRegisterer
                     }
                     $route .= $method->getName();
                 }
-                $routes[$route] = [new $controller(), $method->getName()];
+                $routes['GET'][$route] = [new $controller(), $method->getName()];
             }
         }
 

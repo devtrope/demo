@@ -13,6 +13,6 @@ final class Application
     public static function run(Request $request): Response
     {
         $routes = RoutesRegisterer::register();
-        return \call_user_func_array($routes[$request->getPath()], []);
+        return \call_user_func_array($routes[$request->method][$request->path], []);
     }
 }

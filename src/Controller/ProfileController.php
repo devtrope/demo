@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use Ludens\Attributes\Route;
 use Ludens\Http\Response;
 
 class ProfileController
@@ -16,5 +17,11 @@ class ProfileController
     public function edit(): Response
     {
         return Response::text('This is the profile edition page');
+    }
+
+    #[Route('POST', '/profile/update')]
+    public function update(): Response
+    {
+        return Response::text('Updated');
     }
 }
