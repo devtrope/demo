@@ -1,5 +1,12 @@
 <?php
 
+use Ludens\Core\Application;
+
 require '../vendor/autoload.php';
 
-\Ludens\Core\Application::run(\Ludens\Http\Request::capture());
+$app = Application::getInstance();
+$app->loadConfiguration([
+    'controllerDirectory' => dirname(__DIR__) . '/src/Controller/',
+    'controllerNamespace' => '\\App\\Controller\\'
+]);
+$app->run(\Ludens\Http\Request::capture());

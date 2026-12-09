@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Ludens\Routing;
 
 use Ludens\Attributes\DefaultController;
+use Ludens\Core\Application;
 use ReflectionClass;
 use ReflectionMethod;
 use ReflectionParameter;
@@ -16,13 +17,11 @@ final class RoutesRegisterer
     public static function register(): RouteCollection
     {
         $routeCollection = new RouteCollection();
-        $controllerDirectory = '../src/Controller/';
-        $controllerFiles = glob($controllerDirectory . '*.php');
-        
+        $controllerFiles = glob(Application::getInstance()->config('controllerDirectory') . '*.php');
         foreach ($controllerFiles as $file) {
-            $controller = str_replace($controllerDirectory, '', $file);
+            $controller = str_replace(Application::getInstance()->config('controllerDirectory'), '', $file);
             $controllerName = str_replace('.php', '', $controller);
-            $controller = 'App\\Controller\\' . $controllerName;
+            $controller = Application::getInstance()->config('controllerNamespace') . $controllerName;
             $reflection = new ReflectionClass($controller);
             /**
              * @var ReflectionMethod $method
