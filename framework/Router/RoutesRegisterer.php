@@ -9,7 +9,6 @@ use ReflectionMethod;
 
 final class RoutesRegisterer
 {
-
     public static function register(): array
     {
         $routes = [];
@@ -18,16 +17,23 @@ final class RoutesRegisterer
         
         foreach ($controllerFiles as $file) {
             $controller = str_replace($controllerDirectory, '', $file);
-            $controller = 'App\\Controller\\' . str_replace('.php', '', $controller);
+            $controllerName = str_replace('.php', '', $controller);
+            $controller = 'App\\Controller\\' . $controllerName;
             $reflection = new ReflectionClass($controller);
             /**
              * @var ReflectionMethod $method
              */
             foreach ($reflection->getMethods() as $method) {
-                $routes['/'] = [new $controller(), $method->getName()];
+                $route = '/' . self::formatController($controllerName);
+                $routes[$route] = [new $controller(), $method->getName()];
             }
         }
 
         return $routes;
+    }
+
+    private static function formatController(string $controller): string
+    {
+        return mb_strtolower(str_replace('Controller', '', $controller));
     }
 }
