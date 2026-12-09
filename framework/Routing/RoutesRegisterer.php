@@ -2,10 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Ludens\Router;
+namespace Ludens\Routing;
 
 use Ludens\Attributes\DefaultController;
-use Ludens\Attributes\Route;
 use ReflectionClass;
 use ReflectionMethod;
 use ReflectionParameter;
@@ -16,7 +15,6 @@ final class RoutesRegisterer
 
     public static function register(): array
     {
-        $routes = ['GET' => [], 'POST' => []];
         $controllerDirectory = '../src/Controller/';
         $controllerFiles = glob($controllerDirectory . '*.php');
         
@@ -33,11 +31,11 @@ final class RoutesRegisterer
                  * If the route is registered manually we avoid registering it by its controller
                  * and method name
                  */
-                if (false === empty($method->getAttributes(Route::class))) {
-                    $attributes = $method->getAttributes(Route::class);
+                if (false === empty($method->getAttributes(\Ludens\Attributes\Route::class))) {
+                    $attributes = $method->getAttributes(\Ludens\Attributes\Route::class);
                     foreach ($attributes as $attribute) {
                         $instance = $attribute->newInstance();
-                        $routes[$instance->method][$instance->path] = [new $controller(), $method->getName()];
+                        Route::register($instance->method, $instance->path, [new $controller(), $method->getName()]);
                         continue 2;
                     }
                 }
@@ -61,11 +59,11 @@ final class RoutesRegisterer
                         $route .= "/{" . $parameter->getName() . ":" . $parameter->getType() . "}";
                     }
                 }
-                $routes['GET'][$route] = [new $controller(), $method->getName()];
+                Route::register('GET', $route, [new $controller(), $method->getName()]);
             }
         }
 
-        return $routes;
+        return Route::getAllRegistered();
     }
 
     private static function formatController(string $controller): string
