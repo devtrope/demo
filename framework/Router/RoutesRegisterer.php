@@ -58,7 +58,7 @@ final class RoutesRegisterer
                      * @var ReflectionParameter $parameter
                      */
                     foreach ($method->getParameters() as $parameter) {
-                        $route .= "/{" . $parameter->getName() . "}";
+                        $route .= "/{" . $parameter->getName() . ":" . $parameter->getType() . "}";
                     }
                 }
                 $routes['GET'][$route] = [new $controller(), $method->getName()];

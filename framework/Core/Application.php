@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Ludens\Core;
 
+use InvalidArgumentException;
 use Ludens\Http\Request;
 use Ludens\Http\Response;
 use Ludens\Router\RoutesRegisterer;
@@ -31,7 +32,8 @@ final class Application
             $parameters = [];
             foreach ($explodedPath as $index => $pathElement) {
                 if (str_starts_with($pathElement, '{')) {
-                    $parameters[] = $explodedRequestPath[$index];
+                    $explodedPathElement = explode(':', trim(trim($pathElement, '}'), '{'));
+                    $parameters[] = ['name' => $explodedPathElement[0], 'type' => $explodedPathElement[1], 'value' => $explodedRequestPath[$index]];
                     continue;
                 }
 
@@ -39,10 +41,22 @@ final class Application
                     continue 2;
                 }
             }
+            
+            $arguments = [];
+            foreach ($parameters as $index => $parameter) {
+                $arguments[] = self::castValue($parameter['value'], $parameter['type']);
+            }
 
-            return \call_user_func_array([$callable[0], $callable[1]], $parameters);
+            return \call_user_func_array([$callable[0], $callable[1]], $arguments);
         }
 
         return Response::text('Not found');
+    }
+
+    private static function castValue(string $value, string $type): mixed {
+        if ('int' === $type) {
+            return (int) $value;
+        }
+        throw new InvalidArgumentException("Unsupported type $type");
     }
 }

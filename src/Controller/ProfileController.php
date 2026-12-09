@@ -14,7 +14,7 @@ class ProfileController
         return Response::text('This is the profile page');
     }
 
-    public function edit(string $userId): Response
+    public function edit(int $userId): Response
     {
         return Response::text('This is the profile edition page for id ' . $userId);
     }
