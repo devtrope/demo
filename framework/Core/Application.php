@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Ludens\Core;
 
+use Exception;
 use InvalidArgumentException;
 use Ludens\Http\Request;
 use Ludens\Http\Response;
-use Ludens\Router\RoutesRegisterer;
+use Ludens\Routing\RoutesRegisterer;
 
 final class Application
 {
@@ -63,6 +64,9 @@ final class Application
         }
 
         if ('int' === $type) {
+            if (false === filter_var($value, FILTER_VALIDATE_INT)) {
+                throw new Exception("404 page not found");
+            }
             return (int) $value;
         }
 
