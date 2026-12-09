@@ -43,7 +43,7 @@ final class RoutesRegisterer
                     foreach ($attributes as $attribute) {
                         $instance = $attribute->newInstance();
                         $routes->add(new Route($instance->method, $instance->path, [$reflection->newInstance(), $method->getName()]));
-                        continue 2;
+                        continue;
                     }
                 }
                 
