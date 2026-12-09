@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Ludens\Router;
 
 use Ludens\Attributes\DefaultController;
+use Ludens\Attributes\Route;
 use ReflectionClass;
 use ReflectionMethod;
 
@@ -27,6 +28,18 @@ final class RoutesRegisterer
              * @var ReflectionMethod $method
              */
             foreach ($reflection->getMethods() as $method) {
+                /**
+                 * If the route is registered manually we avoid registering it by its controller
+                 * and method name
+                 */
+                if (false === empty($method->getAttributes(Route::class))) {
+                    $attributes = $method->getAttributes(Route::class);
+                    foreach ($attributes as $attribute) {
+                        $routes[$attribute->newInstance()->path] = [new $controller(), $method->getName()];
+                        continue 2;
+                    }
+                }
+
                 $controllerParameter = self::formatController($controllerName);
                 if (false === empty($reflection->getAttributes(DefaultController::class))) {
                     $controllerParameter = null;
@@ -41,7 +54,7 @@ final class RoutesRegisterer
                 $routes[$route] = [new $controller(), $method->getName()];
             }
         }
-        
+
         return $routes;
     }
 
