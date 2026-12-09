@@ -9,9 +9,9 @@ use Ludens\Http\Response;
 
 class ProfileController
 {
-    public function index(): Response
+    public function index(string $name): Response
     {
-        return Response::text('This is the profile page');
+        return Response::text('This is the profile page of ' . $name);
     }
 
     public function edit(int $userId): Response

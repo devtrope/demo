@@ -54,9 +54,14 @@ final class Application
     }
 
     private static function castValue(string $value, string $type): mixed {
+        if ('string' === $type) {
+            return $value;
+        }
+
         if ('int' === $type) {
             return (int) $value;
         }
+        
         throw new InvalidArgumentException("Unsupported type $type");
     }
 }
