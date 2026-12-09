@@ -14,9 +14,9 @@ class ProfileController
         return Response::text('This is the profile page');
     }
 
-    public function edit(): Response
+    public function edit(string $userId): Response
     {
-        return Response::text('This is the profile edition page');
+        return Response::text('This is the profile edition page for id ' . $userId);
     }
 
     #[Route('POST', '/profile/update')]

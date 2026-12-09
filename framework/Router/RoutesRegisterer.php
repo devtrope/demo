@@ -8,6 +8,7 @@ use Ludens\Attributes\DefaultController;
 use Ludens\Attributes\Route;
 use ReflectionClass;
 use ReflectionMethod;
+use ReflectionParameter;
 
 final class RoutesRegisterer
 {
@@ -51,6 +52,14 @@ final class RoutesRegisterer
                         $route .= '/';
                     }
                     $route .= $method->getName();
+                }
+                if (false === empty($method->getParameters())) {
+                    /**
+                     * @var ReflectionParameter $parameter
+                     */
+                    foreach ($method->getParameters() as $parameter) {
+                        $route .= "/{" . $parameter->getName() . "}";
+                    }
                 }
                 $routes['GET'][$route] = [new $controller(), $method->getName()];
             }
