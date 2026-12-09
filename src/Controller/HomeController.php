@@ -14,4 +14,9 @@ class HomeController
     {
         return Response::text('Hello World');
     }
+
+    public function about(): Response
+    {
+        return Response::text('This is the about page');
+    }
 }

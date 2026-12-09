@@ -12,4 +12,9 @@ class ProfileController
     {
         return Response::text('This is the profile page');
     }
+
+    public function edit(): Response
+    {
+        return Response::text('This is the profile edition page');
+    }
 }

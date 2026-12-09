@@ -10,6 +10,8 @@ use ReflectionMethod;
 
 final class RoutesRegisterer
 {
+    private const string DEFAULT_METHOD = 'index';
+
     public static function register(): array
     {
         $routes = [];
@@ -30,10 +32,16 @@ final class RoutesRegisterer
                     $controllerParameter = null;
                 }
                 $route = "/{$controllerParameter}";
+                if (self::DEFAULT_METHOD !== $method->getName()) {
+                    if (false === str_ends_with($route, '/')) {
+                        $route .= '/';
+                    }
+                    $route .= $method->getName();
+                }
                 $routes[$route] = [new $controller(), $method->getName()];
             }
         }
-
+        
         return $routes;
     }
 
