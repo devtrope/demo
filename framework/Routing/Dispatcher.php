@@ -10,14 +10,14 @@ use Ludens\Http\Response;
 
 final class Dispatcher
 {
-    public static function dispatch(Request $request): Response
+    public static function dispatch(Request $request, RouteCollection $routes): Response
     {
-        if (false === empty(Route::getByMethodAndPath($request->method, $request->path))) {
-            return \call_user_func_array(Route::getByMethodAndPath($request->method, $request->path), []);
+        if ($routes->exists($request->method, $request->path)) {
+            return \call_user_func_array($routes->forPath($request->method, $request->path)->callback, []);
         }
 
-        foreach (Route::getAllRegistered($request->method) as $path => $callable) {
-            $explodedPath = explode('/', trim($path, '/'));
+        foreach ($routes->forMethod($request->method) as $route) {
+            $explodedPath = explode('/', trim($route->path, '/'));
             $explodedRequestPath = explode('/', trim($request->path, '/'));
 
             if (\count($explodedPath) !== \count($explodedRequestPath)) {
@@ -46,7 +46,7 @@ final class Dispatcher
                 $arguments[] = Caster::castValue($parameter['value'], $parameter['type']);
             }
 
-            return \call_user_func_array([$callable[0], $callable[1]], $arguments);
+            return \call_user_func_array([$route->callback[0], $route->callback[1]], $arguments);
         }
 
         return Response::text('Not found');

@@ -13,8 +13,9 @@ final class RoutesRegisterer
 {
     private const string DEFAULT_METHOD = 'index';
 
-    public static function register(): void
+    public static function register(): RouteCollection
     {
+        $routeCollection = new RouteCollection();
         $controllerDirectory = '../src/Controller/';
         $controllerFiles = glob($controllerDirectory . '*.php');
         
@@ -35,7 +36,7 @@ final class RoutesRegisterer
                     $attributes = $method->getAttributes(\Ludens\Attributes\Route::class);
                     foreach ($attributes as $attribute) {
                         $instance = $attribute->newInstance();
-                        Route::register($instance->method, $instance->path, [new $controller(), $method->getName()]);
+                        $routeCollection->add(new Route($instance->method, $instance->path, [new $controller(), $method->getName()]));
                         continue 2;
                     }
                 }
@@ -59,9 +60,10 @@ final class RoutesRegisterer
                         $route .= "/{" . $parameter->getName() . ":" . $parameter->getType() . "}";
                     }
                 }
-                Route::register('GET', $route, [new $controller(), $method->getName()]);
+                $routeCollection->add(new Route('GET', $route, [new $controller(), $method->getName()]));
             }
         }
+        return $routeCollection;
     }
 
     private static function formatController(string $controller): string
