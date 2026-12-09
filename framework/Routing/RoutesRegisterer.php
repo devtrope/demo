@@ -13,7 +13,7 @@ final class RoutesRegisterer
 {
     private const string DEFAULT_METHOD = 'index';
 
-    public static function register(): array
+    public static function register(): void
     {
         $controllerDirectory = '../src/Controller/';
         $controllerFiles = glob($controllerDirectory . '*.php');
@@ -62,8 +62,6 @@ final class RoutesRegisterer
                 Route::register('GET', $route, [new $controller(), $method->getName()]);
             }
         }
-
-        return Route::getAllRegistered();
     }
 
     private static function formatController(string $controller): string

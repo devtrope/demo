@@ -16,11 +16,24 @@ final class Route
         self::$routes[$method][$path] = $callback;
     }
 
+    public static function getByMethodAndPath(string $method, string $path): array
+    {
+        if (false === isset(self::$routes[$method][$path])) {
+            return [];
+        }
+        return self::$routes[$method][$path];
+    }
+
     public static function getAllRegistered(?string $method = null): array
     {
         if (null === $method) {
             return self::$routes;
         }
+
+        if (false === isset(self::$routes[$method])) {
+            return [];
+        }
+        
         return self::$routes[$method];
     }
 }
