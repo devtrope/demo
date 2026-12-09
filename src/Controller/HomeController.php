@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use Ludens\Attributes\DefaultController;
 use Ludens\Http\Response;
 
+#[DefaultController]
 class HomeController
 {
     public function index(): Response
