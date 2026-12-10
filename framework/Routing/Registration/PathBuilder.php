@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Ludens\Components;
+namespace Ludens\Routing\Registration;
 
 use Ludens\Core\Application;
 use ReflectionMethod;
 
 final class PathBuilder
 {
-    public function build(Controller $controller, ReflectionMethod $method, bool $isDefaultController): string
+    public function build(ControllerDescriptor $controller, ReflectionMethod $method, bool $isDefaultController): string
     {
         $segments = [];
 

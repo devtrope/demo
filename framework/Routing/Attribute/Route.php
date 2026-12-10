@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Ludens\Attributes;
+namespace Ludens\Routing\Attribute;
 
 use Attribute;
 
-#[Attribute]
+#[Attribute(Attribute::TARGET_METHOD | Attribute::IS_REPEATABLE)]
 final class Route
 {
     public function __construct(public readonly string $method, public readonly string $path)

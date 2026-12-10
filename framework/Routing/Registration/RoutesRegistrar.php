@@ -2,24 +2,25 @@
 
 declare(strict_types=1);
 
-namespace Ludens\Routing;
+namespace Ludens\Routing\Registration;
 
 use Exception;
-use Ludens\Attributes\DefaultController;
-use Ludens\Components\Controller;
-use Ludens\Components\PathBuilder;
+use Ludens\Routing\Attribute\DefaultController;
+use Ludens\Routing\Registration\PathBuilder;
 use Ludens\Core\Application;
+use Ludens\Routing\Route;
+use Ludens\Routing\RouteCollection;
 use ReflectionClass;
 use ReflectionMethod;
 
-final class RoutesRegisterer
+final class RoutesRegistrar
 {
     public static function register(): RouteCollection
     {
         $routes = new RouteCollection();
 
         foreach (self::findControllerFiles() as $file) {
-            $controller = Controller::fromFile($file, Application::getInstance()->config('controllerNamespace'));
+            $controller = ControllerDescriptor::fromFile($file, Application::getInstance()->config('controllerNamespace'));
             $reflection = new ReflectionClass($controller->class);
             $isDefault = [] !== $reflection->getAttributes(DefaultController::class);
 
@@ -38,8 +39,8 @@ final class RoutesRegisterer
                  * If the route is registered manually we avoid registering it by its controller
                  * and method name
                  */
-                if (false === empty($method->getAttributes(\Ludens\Attributes\Route::class))) {
-                    $attributes = $method->getAttributes(\Ludens\Attributes\Route::class);
+                if (false === empty($method->getAttributes(\Ludens\Routing\Attribute\Route::class))) {
+                    $attributes = $method->getAttributes(\Ludens\Routing\Attribute\Route::class);
                     foreach ($attributes as $attribute) {
                         $instance = $attribute->newInstance();
                         $routes->add(new Route($instance->method, $instance->path, [$reflection->newInstance(), $method->getName()]));

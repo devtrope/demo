@@ -6,8 +6,8 @@ namespace Ludens\Core;
 
 use Ludens\Http\Request;
 use Ludens\Http\Response;
-use Ludens\Routing\Dispatcher;
-use Ludens\Routing\RoutesRegisterer;
+use Ludens\Routing\Matching\Dispatcher;
+use Ludens\Routing\Registration\RoutesRegistrar;
 
 final class Application
 {
@@ -37,7 +37,7 @@ final class Application
 
     public function run(Request $request): Response
     {
-        $routes = RoutesRegisterer::register();
+        $routes = RoutesRegistrar::register();
         return Dispatcher::dispatch($request, $routes);
     }
 }

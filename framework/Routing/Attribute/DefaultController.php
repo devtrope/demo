@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Ludens\Attributes;
+namespace Ludens\Routing\Attribute;
 
 use Attribute;
 
-#[Attribute]
+#[Attribute(Attribute::TARGET_CLASS)]
 final class DefaultController {}

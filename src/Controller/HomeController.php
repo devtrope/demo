@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use Ludens\Attributes\DefaultController;
-use Ludens\Attributes\Route;
+use Ludens\Routing\Attribute\DefaultController;
+use Ludens\Routing\Attribute\Route;
 use Ludens\Http\Response;
 
 #[DefaultController]

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Ludens\Routing;
+namespace Ludens\Routing\Matching;
 
-use Ludens\Components\Caster;
 use Ludens\Http\Request;
 use Ludens\Http\Response;
+use Ludens\Routing\RouteCollection;
 
 final class Dispatcher
 {
@@ -43,7 +43,7 @@ final class Dispatcher
             
             $arguments = [];
             foreach ($parameters as $index => $parameter) {
-                $arguments[] = Caster::castValue($parameter['value'], $parameter['type']);
+                $arguments[] = ParameterCaster::castValue($parameter['value'], $parameter['type']);
             }
 
             return \call_user_func_array([$route->callback[0], $route->callback[1]], $arguments);

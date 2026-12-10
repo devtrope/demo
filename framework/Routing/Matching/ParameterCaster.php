@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Ludens\Components;
+namespace Ludens\Routing\Matching;
 
-final class Caster
+final class ParameterCaster
 {
     public static function castValue(string $value, string $type): mixed {
         if ('string' === $type) {
