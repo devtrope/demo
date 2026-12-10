@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Ludens\Routing\Matching;
 
+use Ludens\Http\Exception\NotFoundException;
 use Ludens\Http\Request;
 use Ludens\Http\Response;
 use Ludens\Routing\RouteCollection;
@@ -49,6 +50,6 @@ final class Dispatcher
             return \call_user_func_array([$route->callback[0], $route->callback[1]], $arguments);
         }
 
-        return Response::text('Not found');
+        throw new NotFoundException("Page not found");
     }
 }
