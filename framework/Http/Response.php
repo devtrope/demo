@@ -22,6 +22,6 @@ final class Response
 
     public static function text(string $text): Response
     {
-        return new self()->setBody($text)->send();
+        return new self()->setBody($text);
     }
 }

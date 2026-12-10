@@ -10,4 +10,4 @@ $app->loadConfiguration([
     'controllerNamespace' => '\\App\\Controller\\',
     'defaultMethod' => 'index'
 ]);
-$app->run(\Ludens\Http\Request::capture());
+$app->run(\Ludens\Http\Request::capture())->send();
