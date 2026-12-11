@@ -7,7 +7,6 @@ namespace Ludens\Routing\Registration;
 use Exception;
 use Ludens\Routing\Attribute\DefaultController;
 use Ludens\Routing\Registration\PathBuilder;
-use Ludens\Core\Application;
 use Ludens\Core\Configuration;
 use Ludens\Routing\Route;
 use Ludens\Routing\RouteCollection;
