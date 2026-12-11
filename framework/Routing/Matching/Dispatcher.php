@@ -11,7 +11,7 @@ use Ludens\Routing\RouteCollection;
 
 final class Dispatcher
 {
-    public static function dispatch(Request $request, RouteCollection $routes): Response
+    public function dispatch(Request $request, RouteCollection $routes): Response
     {
         if ($routes->exists($request->method, $request->path)) {
             return \call_user_func_array($routes->forPath($request->method, $request->path)->callback, []);

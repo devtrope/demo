@@ -8,6 +8,7 @@ use Exception;
 use Ludens\Routing\Attribute\DefaultController;
 use Ludens\Routing\Registration\PathBuilder;
 use Ludens\Core\Application;
+use Ludens\Core\Configuration;
 use Ludens\Routing\Route;
 use Ludens\Routing\RouteCollection;
 use ReflectionClass;
@@ -15,12 +16,16 @@ use ReflectionMethod;
 
 final class RoutesRegistrar
 {
-    public static function register(): RouteCollection
-    {
-        $routes = new RouteCollection();
+    public function __construct(
+        private Configuration $config,
+        private RouteCollection $routes,
+        private PathBuilder $pathBuilder
+    ){}
 
-        foreach (self::findControllerFiles() as $file) {
-            $controller = ControllerDescriptor::fromFile($file, Application::getInstance()->config('controllerNamespace'));
+    public function register(): RouteCollection
+    {
+        foreach ($this->findControllerFiles() as $file) {
+            $controller = ControllerDescriptor::fromFile($file, $this->config->get('controllerNamespace'));
             $reflection = new ReflectionClass($controller->class);
             $isDefault = [] !== $reflection->getAttributes(DefaultController::class);
 
@@ -43,26 +48,26 @@ final class RoutesRegistrar
                     $attributes = $method->getAttributes(\Ludens\Routing\Attribute\Route::class);
                     foreach ($attributes as $attribute) {
                         $instance = $attribute->newInstance();
-                        $routes->add(new Route($instance->method, $instance->path, [$reflection->newInstance(), $method->getName()]));
+                        $this->routes->add(new Route($instance->method, $instance->path, [$reflection->newInstance(), $method->getName()]));
                         continue;
                     }
                 }
                 
-                $path = new PathBuilder()->build($controller, $method, $isDefault);
-                $routes->add(new Route('GET', $path, [$reflection->newInstance(), $method->getName()]));
+                $path = $this->pathBuilder->build($controller, $method, $isDefault);
+                $this->routes->add(new Route('GET', $path, [$reflection->newInstance(), $method->getName()]));
             }
         }
 
-        return $routes;
+        return $this->routes;
     }
 
-    private static function findControllerFiles(): array
+    private function findControllerFiles(): array
     {
-        $controllerFiles = glob(Application::getInstance()->config('controllerDirectory') . '*.php');
+        $controllerFiles = glob($this->config->get('controllerDirectory') . '*.php');
         if (false === $controllerFiles) {
             throw new Exception(\sprintf(
                 "The %s directory could not be read",
-                Application::getInstance()->config('controllerDirectory')
+                $this->config->get('controllerDirectory')
             ));
         }
         return $controllerFiles;

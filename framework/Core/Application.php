@@ -4,40 +4,23 @@ declare(strict_types=1);
 
 namespace Ludens\Core;
 
+use Ludens\Container\Container;
 use Ludens\Http\Request;
 use Ludens\Http\Response;
 use Ludens\Routing\Matching\Dispatcher;
 use Ludens\Routing\Registration\RoutesRegistrar;
 
-final class Application
+final class Application extends Container
 {
-    private array $configuration = [];
-    private static ?Application $instance = null;
-
-    public static function getInstance(): Application
+    public function __construct(Configuration $config)
     {
-        if (null === self::$instance) {
-            self::$instance = new Application();
-        }
-        return self::$instance;
-    }
-
-    public function loadConfiguration(array $configuration): void
-    {
-        $this->configuration = $configuration;
-    }
-
-    public function config(string $key, ?string $default = null): string
-    {
-        if (false === isset($this->configuration[$key])) {
-            return $default;
-        }
-        return $this->configuration[$key];
+        $this->set(self::class, $this);
+        $this->set(Configuration::class, $config);
     }
 
     public function run(Request $request): Response
     {
-        $routes = RoutesRegistrar::register();
-        return Dispatcher::dispatch($request, $routes);
+        $routes = $this->get(RoutesRegistrar::class)->register();
+        return $this->get(Dispatcher::class)->dispatch($request, $routes);
     }
 }

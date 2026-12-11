@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Ludens\Routing\Registration;
 
-use Ludens\Core\Application;
+use Ludens\Core\Configuration;
 use ReflectionMethod;
 
 final class PathBuilder
 {
+    public function __construct(private Configuration $config)
+    {}
+
     public function build(ControllerDescriptor $controller, ReflectionMethod $method, bool $isDefaultController): string
     {
         $segments = [];
@@ -17,7 +20,7 @@ final class PathBuilder
             $segments[] = $controller->name;
         }
 
-        if ($method->getName() !== Application::getInstance()->config('defaultMethod')) {
+        if ($method->getName() !== $this->config->get('defaultMethod')) {
             $segments[] = $method->getName();
         }
 
