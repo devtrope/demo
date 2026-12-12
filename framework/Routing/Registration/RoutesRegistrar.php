@@ -47,13 +47,13 @@ final class RoutesRegistrar
                     $attributes = $method->getAttributes(\Ludens\Routing\Attribute\Route::class);
                     foreach ($attributes as $attribute) {
                         $instance = $attribute->newInstance();
-                        $this->routes->add(new Route($instance->method, $instance->path, [$reflection->newInstance(), $method->getName()]));
+                        $this->routes->add(new Route($instance->method, $instance->path, $reflection->getName(), $method->getName()));
                         continue;
                     }
                 }
                 
                 $path = $this->pathBuilder->build($controller, $method, $isDefault);
-                $this->routes->add(new Route('GET', $path, [$reflection->newInstance(), $method->getName()]));
+                $this->routes->add(new Route('GET', $path, $reflection->getName(), $method->getName()));
             }
         }
 

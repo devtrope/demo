@@ -6,6 +6,6 @@ namespace Ludens\Routing;
 
 final readonly class Route
 {
-    public function __construct(public string $method, public string $path, public array $callback)
+    public function __construct(public string $method, public string $path, public string $controller, public string $action)
     {}
 }
