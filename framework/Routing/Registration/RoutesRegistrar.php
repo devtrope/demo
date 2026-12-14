@@ -38,6 +38,8 @@ final class RoutesRegistrar
                     continue;
                 }
 
+                $name = strtolower($controller->name) . '.' . strtolower($method->getName());
+
                 /**
                  * If the route is registered manually we avoid registering it by its controller
                  * and method name
@@ -45,14 +47,20 @@ final class RoutesRegistrar
                 if (false === empty($method->getAttributes(\Ludens\Routing\Attribute\Route::class))) {
                     $attribute = $method->getAttributes(\Ludens\Routing\Attribute\Route::class)[0];
                     $instance = $attribute->newInstance();
-                    $this->routes->add(new Route($instance->method, $instance->path, $reflection->getName(), $method->getName()));
-                    continue;
+                    if (null !== $instance->name) {
+                        $name = $instance->name;
+                    }
+                    if (null !== $instance->method && null !== $instance->path) {
+                        $this->routes->add(new Route($instance->method, $instance->path, $reflection->getName(), $method->getName(), $name));
+                        continue;
+                    }
                 }
                 
                 $path = $this->pathBuilder->build($controller, $method, $isDefault);
-                $this->routes->add(new Route('GET', $path, $reflection->getName(), $method->getName()));
+                $this->routes->add(new Route('GET', $path, $reflection->getName(), $method->getName(), $name));
             }
         }
+        var_dump($this->routes);
         return $this->routes;
     }
 
