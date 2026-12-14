@@ -60,7 +60,6 @@ final class RoutesRegistrar
                 $this->routes->add(new Route('GET', $path, $reflection->getName(), $method->getName(), $name));
             }
         }
-        var_dump($this->routes);
         return $this->routes;
     }
 
