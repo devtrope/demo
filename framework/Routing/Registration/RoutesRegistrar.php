@@ -7,10 +7,12 @@ namespace Ludens\Routing\Registration;
 use Ludens\Routing\Attribute\DefaultController;
 use Ludens\Routing\Registration\PathBuilder;
 use Ludens\Core\Configuration;
+use Ludens\Http\Response;
 use Ludens\Routing\Route;
 use Ludens\Routing\RouteCollection;
 use ReflectionClass;
 use ReflectionMethod;
+use ReflectionNamedType;
 
 final class RoutesRegistrar
 {
@@ -32,9 +34,15 @@ final class RoutesRegistrar
              */
             foreach ($reflection->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
                 /**
-                 * Avoid considering constructor and static methods as routes
+                 * @var ReflectionNamedType $returnType
                  */
-                if ($method->isConstructor() || $method->isStatic()) {
+                $returnType = $method->getReturnType();
+
+                /**
+                 * Avoid considering constructor and static methods as routes
+                 * and reject public methods without a Response type as a return value
+                 */
+                if ($method->isConstructor() || $method->isStatic() || Response::class !== $returnType->getName()) {
                     continue;
                 }
 
