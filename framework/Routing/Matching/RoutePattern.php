@@ -6,7 +6,7 @@ namespace Ludens\Routing\Matching;
 
 final readonly class RoutePattern
 {
-    private function __construct(public array $segments, public array $types)
+    private function __construct(private array $segments, private array $types)
     {}
     
     public static function parse(string $path): RoutePattern
