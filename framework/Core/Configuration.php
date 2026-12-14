@@ -6,6 +6,9 @@ namespace Ludens\Core;
 
 final class Configuration
 {
+    /**
+     * @param array<string, string> $configuration
+     */
     public function __construct(private array $configuration)
     {}
 

@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace Ludens\Routing;
 
 use ArrayIterator;
+use IteratorAggregate;
 use Override;
 
-final class RouteCollection implements \IteratorAggregate
+final class RouteCollection implements IteratorAggregate
 {
     private array $routes = [];
 

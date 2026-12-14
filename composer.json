@@ -4,5 +4,8 @@
             "App\\": "src/",
             "Ludens\\": "framework/"
         }
+    },
+    "require-dev": {
+        "phpstan/phpstan": "^2.4"
     }
 }

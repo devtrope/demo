@@ -4,14 +4,26 @@ declare(strict_types=1);
 
 namespace Ludens\Container;
 
+use Closure;
 use Exception;
 use ReflectionClass;
 use ReflectionNamedType;
 
 class Container
 {
+    /**
+     * @var array<string, object>
+     */
     private array $instances = [];
+
+    /**
+     * @var array<string, Closure>
+     */
     private array $factories = [];
+
+    /**
+     * @var array<string, true>
+     */
     private array $resolving = [];
 
     public function set(string $identifer, object $instance): void
@@ -19,7 +31,7 @@ class Container
         $this->instances[$identifer] = $instance;
     }
 
-    public function bind(string $identifier, \Closure $factory): void
+    public function bind(string $identifier, Closure $factory): void
     {
         $this->factories[$identifier] = $factory;
     }

@@ -6,6 +6,10 @@ namespace Ludens\Routing\Matching;
 
 final readonly class RoutePattern
 {
+    /**
+     * @param list<array<string, string>|string> $segments
+     * @param array<string, string> $types
+     */
     private function __construct(private array $segments, private array $types)
     {}
     
@@ -28,6 +32,10 @@ final readonly class RoutePattern
         return new self($segments, $types);
     }
 
+    /**
+     * @param string $path
+     * @return array<string, array{type: string, value: string}>|null
+     */
     public function match(string $path): ?array
     {
         $parts = explode('/', trim($path, '/'));

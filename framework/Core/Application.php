@@ -20,7 +20,16 @@ final class Application extends Container
 
     public function run(Request $request): Response
     {
-        $routes = $this->get(RoutesRegistrar::class)->register();
-        return $this->get(Dispatcher::class)->dispatch($request, $routes);
+        /**
+         * @var RoutesRegistrar $registrar
+         */
+        $registrar = $this->get(RoutesRegistrar::class);
+        $routes = $registrar->register();
+
+        /**
+         * @var Dispatcher $dispatcher
+         */
+        $dispatcher = $this->get(Dispatcher::class);
+        return $dispatcher->dispatch($request, $routes);
     }
 }
