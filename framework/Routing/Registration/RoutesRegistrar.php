@@ -24,7 +24,7 @@ final class RoutesRegistrar
     public function register(): RouteCollection
     {
         foreach ($this->findControllerFiles() as $file) {
-            $controller = ControllerDescriptor::fromFile($file, $this->config->get('controllerNamespace'));
+            $controller = ControllerDescriptor::fromFile($file, $this->config->get('controllerNamespace'), $this->config->get('controllerDirectory'));
             $reflection = new ReflectionClass($controller->class);
             $isDefault = [] !== $reflection->getAttributes(DefaultController::class);
 
@@ -59,12 +59,16 @@ final class RoutesRegistrar
 
     private function findControllerFiles(): array
     {
-        $controllerFiles = glob($this->config->get('controllerDirectory') . '*.php');
-        if (false === $controllerFiles) {
-            throw new Exception(\sprintf(
-                "The %s directory could not be read",
-                $this->config->get('controllerDirectory')
-            ));
+        return $this->rglob($this->config->get('controllerDirectory') . '*.php');
+    }
+
+    private function rglob(string $pattern): array
+    {
+        $controllerFiles = glob($pattern);
+        foreach (glob(dirname($pattern) . '/*', GLOB_ONLYDIR | GLOB_NOSORT) as $directory) {
+            foreach ($this->rglob($directory . '/' . basename($pattern)) as $directoryFile) {
+                $controllerFiles[] = $directoryFile;
+            }
         }
         return $controllerFiles;
     }
