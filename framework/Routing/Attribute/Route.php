@@ -9,6 +9,6 @@ use Attribute;
 #[Attribute(Attribute::TARGET_METHOD | Attribute::IS_REPEATABLE)]
 final readonly class Route
 {
-    public function __construct(public ?string $method = null, public ?string $path = null, public ?string $name = null)
+    public function __construct(public string $method = 'GET', public ?string $path = null, public ?string $name = null)
     {}
 }

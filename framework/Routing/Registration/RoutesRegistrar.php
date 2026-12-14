@@ -73,11 +73,7 @@ final class RoutesRegistrar
                         $name = $instance->name;
                     }
                     if (null !== $instance->path) {
-                        $httpMethod = 'GET';
-                        if (null !== $instance->method) {
-                            $httpMethod = $instance->method;
-                        }
-                        $this->routes->add(new Route($httpMethod, $instance->path, $reflection->getName(), $method->getName(), $name));
+                        $this->routes->add(new Route($instance->method, $instance->path, $reflection->getName(), $method->getName(), $name));
                         continue;
                     }
                 }
