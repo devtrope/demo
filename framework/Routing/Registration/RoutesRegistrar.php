@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Ludens\Routing\Registration;
 
-use Exception;
 use Ludens\Routing\Attribute\DefaultController;
 use Ludens\Routing\Registration\PathBuilder;
 use Ludens\Core\Configuration;
