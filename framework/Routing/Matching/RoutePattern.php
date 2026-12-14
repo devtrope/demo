@@ -1,0 +1,50 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Ludens\Routing\Matching;
+
+final readonly class RoutePattern
+{
+    private function __construct(public array $segments, public array $types)
+    {}
+    
+    public static function parse(string $path): RoutePattern
+    {
+        $segments = $types = [];
+        foreach (explode('/', trim($path, '/')) as $part) {
+            if (str_starts_with($part, '{')) {
+                $partTypedValue = explode(':', trim(trim($part, '}'), '{'));
+                $segments[] = ['name' => $partTypedValue[0]];
+                $type = 'string';
+                if (isset($partTypedValue[1])) {
+                    $type = $partTypedValue[1];
+                }
+                $types[$partTypedValue[0]] = $type;
+                continue;
+            }
+            $segments[] = $part;
+        }
+        return new self($segments, $types);
+    }
+
+    public function match(string $path): ?array
+    {
+        $parts = explode('/', trim($path, '/'));
+        if (\count($this->segments) !== \count($parts)) {
+            return null;
+        }
+
+        $parameters = [];
+        foreach ($this->segments as $index => $segment) {
+            if (false === \is_array($segment) && $segment !== $parts[$index]) {
+                return null;
+            }
+
+            if (\is_array(($segment))) {
+                $parameters[$segment['name']] = ['type' => $this->types[$segment['name']], 'value' => $parts[$index]];
+            }
+        }
+        return $parameters;
+    }
+}
