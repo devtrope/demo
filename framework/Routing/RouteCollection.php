@@ -29,11 +29,6 @@ final class RouteCollection implements \IteratorAggregate
         return $this->routes[$method][$path];
     }
 
-    public function exists(string $method, string $path): bool
-    {
-        return isset($this->routes[$method][$path]);
-    }
-
     #[Override]
     public function getIterator(): ArrayIterator
     {

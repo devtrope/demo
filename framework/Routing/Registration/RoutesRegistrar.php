@@ -50,13 +50,13 @@ final class RoutesRegistrar
                         $this->routes->add(new Route($instance->method, $instance->path, $reflection->getName(), $method->getName()));
                         continue;
                     }
+                    continue;
                 }
                 
                 $path = $this->pathBuilder->build($controller, $method, $isDefault);
                 $this->routes->add(new Route('GET', $path, $reflection->getName(), $method->getName()));
             }
         }
-
         return $this->routes;
     }
 
