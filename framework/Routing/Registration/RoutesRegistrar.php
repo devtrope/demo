@@ -44,12 +44,9 @@ final class RoutesRegistrar
                  * and method name
                  */
                 if (false === empty($method->getAttributes(\Ludens\Routing\Attribute\Route::class))) {
-                    $attributes = $method->getAttributes(\Ludens\Routing\Attribute\Route::class);
-                    foreach ($attributes as $attribute) {
-                        $instance = $attribute->newInstance();
-                        $this->routes->add(new Route($instance->method, $instance->path, $reflection->getName(), $method->getName()));
-                        continue;
-                    }
+                    $attribute = $method->getAttributes(\Ludens\Routing\Attribute\Route::class)[0];
+                    $instance = $attribute->newInstance();
+                    $this->routes->add(new Route($instance->method, $instance->path, $reflection->getName(), $method->getName()));
                     continue;
                 }
                 
