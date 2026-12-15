@@ -18,7 +18,7 @@ use ReflectionNamedType;
 final class RoutesRegistrar
 {
     public function __construct(
-        private Configuration $config,
+        private Configuration $configuration,
         private RouteCollection $routes,
         private PathBuilder $pathBuilder
     ){}
@@ -33,7 +33,11 @@ final class RoutesRegistrar
     public function register(): RouteCollection
     {
         foreach ($this->findControllerFiles() as $file) {
-            $controller = ControllerDescriptor::fromFile($file, $this->config->get('controllerNamespace'), $this->config->get('controllerDirectory'));
+            $controller = ControllerDescriptor::fromFile(
+                $file,
+                $this->configuration->get('routing.controller.namespace'),
+                $this->configuration->path('routing.controller.directory')
+            );
             if (false === \class_exists($controller->class)) {
                 throw new Exception(\sprintf(
                     "The %s class does not exist",
@@ -92,7 +96,7 @@ final class RoutesRegistrar
      */
     private function findControllerFiles(): array
     {
-        return $this->rglob($this->config->get('controllerDirectory') . '*.php');
+        return $this->rglob($this->configuration->path('routing.controller.directory') . '*.php');
     }
 
     /**

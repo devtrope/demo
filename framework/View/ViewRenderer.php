@@ -13,9 +13,9 @@ use Twig\Loader\FilesystemLoader;
 final class ViewRenderer
 {
     /**
-     * @param Configuration $config
+     * @param Configuration $configuration
      */
-    public function __construct(private Configuration $config)
+    public function __construct(private Configuration $configuration)
     {}
 
     /**
@@ -24,11 +24,7 @@ final class ViewRenderer
      */
     public function render(Response $response): Response
     {
-        $templatesDirectory = $this->config->get('templatesDirectory');
-        if (null === $templatesDirectory) {
-            throw new Exception("No templates directory provided in the configuration");
-        }
-        $loader = new FilesystemLoader($templatesDirectory);
+        $loader = new FilesystemLoader($this->configuration->path('views.templates'));
         $twig = new Environment($loader);
         /**
          * We already know that the template isn't null here, but PHPStan is an anxious little thing,

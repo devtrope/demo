@@ -7,16 +7,26 @@ namespace Ludens\Core;
 final class Configuration
 {
     /**
-     * @param array<string, string> $configuration
+     * @param array<string, string> $values
+     * @param string $path
      */
-    public function __construct(private array $configuration)
+    public function __construct(private array $values, private string $path)
     {}
 
     public function get(string $key, ?string $default = null): ?string
     {
-        if (false === isset($this->configuration[$key])) {
-            return $default;
+        $value = $this->values;
+        foreach (explode('.', $key) as $part) {
+            if (false === \is_array($value) || false === \array_key_exists($part, $value)) {
+                return $default;
+            }
+            $value = $value[$part];
         }
-        return $this->configuration[$key];
+        return $value;
     }
+
+    public function path(string $key): string
+    {
+        return $this->path . '/' . trim((string) $this->get($key), '/') . '/';
+    } 
 }

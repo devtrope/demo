@@ -9,7 +9,7 @@ use ReflectionMethod;
 
 final class PathBuilder
 {
-    public function __construct(private Configuration $config)
+    public function __construct(private Configuration $configuration)
     {}
 
     public function build(ControllerDescriptor $controller, ReflectionMethod $method, bool $isDefaultController): string
@@ -20,7 +20,7 @@ final class PathBuilder
             $segments[] = $controller->name;
         }
 
-        if ($method->getName() !== $this->config->get('defaultMethod')) {
+        if ($method->getName() !== $this->configuration->get('routing.default.method')) {
             $segments[] = $method->getName();
         }
 

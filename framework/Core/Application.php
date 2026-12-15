@@ -12,10 +12,10 @@ use Ludens\Routing\Registration\RoutesRegistrar;
 
 final class Application extends Container
 {
-    public function __construct(Configuration $config)
+    public function __construct(Configuration $configuration)
     {
         $this->set(self::class, $this);
-        $this->set(Configuration::class, $config);
+        $this->set(Configuration::class, $configuration);
     }
 
     public function run(Request $request): Response
