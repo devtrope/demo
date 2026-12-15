@@ -12,6 +12,6 @@ class DashboardController
     #[Route(name: 'admin.dashboard')]
     public function index(): Response
     {
-        return Response::text('This is the admin dashboard');
+        return Response::view('admin.dashboard');
     }
 }

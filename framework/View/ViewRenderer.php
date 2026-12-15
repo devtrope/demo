@@ -30,6 +30,24 @@ final class ViewRenderer
         }
         $loader = new FilesystemLoader($templatesDirectory);
         $twig = new Environment($loader);
-        return $response->setBody($twig->render($response->template . '.html.twig', $response->data));
+        /**
+         * We already know that the template isn't null here, but PHPStan is an anxious little thing,
+         * so this PHPDoc is just there to reassure it.
+         * @var string $template
+         */
+        $template = $response->template;
+        return $response->setBody($twig->render($this->getTemplatePath($template), $response->data));
+    }
+
+    /**
+     * @param string $template
+     * @return string
+     */
+    private function getTemplatePath(string $template): string
+    {
+        if (stripos($template, '.')) {
+            $template = str_replace('.', '/', $template);
+        }
+        return "{$template}.html.twig";
     }
 }
