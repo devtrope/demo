@@ -6,34 +6,76 @@ namespace Ludens\Http;
 
 final class Response
 {
+    /**
+     * @var string $body
+     */
     private string $body;
+
+    /**
+     * @var string|null $template
+     */
     public ?string $template = null;
 
+    /**
+     * @var array<string, mixed> $data
+     */
+    public array $data = [];
+
+    /**
+     * @param string $body
+     * @return Response
+     */
     public function setBody(string $body): Response
     {
         $this->body = $body;
         return $this;
     }
 
+    /**
+     * @param string $template
+     * @return Response
+     */
     public function setTemplate(string $template): Response
     {
         $this->template = $template;
         return $this;
     }
 
+    /**
+     * @param array<string, mixed> $data
+     * @return Response
+     */
+    public function setData(array $data): Response
+    {
+        $this->data = $data;
+        return $this;
+    }
+
+    /**
+     * @return Response
+     */
     public function send(): Response
     {
         echo $this->body;
         return $this;
     }
 
+    /**
+     * @param string $text
+     * @return Response
+     */
     public static function text(string $text): Response
     {
         return new self()->setBody($text);
     }
 
-    public static function view(string $template): Response
+    /**
+     * @param string $template
+     * @param array<string, mixed> $data
+     * @return Response
+     */
+    public static function view(string $template, array $data = []): Response
     {
-        return new self()->setTemplate($template);
+        return new self()->setTemplate($template)->setData($data);
     }
 }

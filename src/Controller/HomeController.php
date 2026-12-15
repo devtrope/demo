@@ -13,7 +13,7 @@ class HomeController
 {
     public function index(): Response
     {
-        return Response::view('index');
+        return Response::view('index', ['name' => 'Quentin']);
     }
 
     #[Route('GET', '/about-us')]

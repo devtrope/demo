@@ -7,5 +7,11 @@
 </head>
 <body>
     <h1>Here is the welcome page</h1>
+    <?php
+    /**
+     * @var string $name
+     */
+    ?>
+    <p>Your name is <?= $name; ?></p>
 </body>
 </html>
