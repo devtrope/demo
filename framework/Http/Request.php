@@ -6,6 +6,11 @@ namespace Ludens\Http;
 
 final class Request
 {
+    /**
+     * @param string $path
+     * @param string $method
+     * @param array<int|string, array<mixed>|string> $query
+     */
     public function __construct(public readonly string $path, public readonly string $method, public readonly array $query = [])
     {}
 

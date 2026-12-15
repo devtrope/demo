@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Ludens\Routing\Registration;
 
 use Ludens\Core\Configuration;
+use Ludens\Http\Request;
 use ReflectionMethod;
+use ReflectionNamedType;
 
 final class PathBuilder
 {
@@ -25,7 +27,15 @@ final class PathBuilder
         }
 
         foreach ($method->getParameters() as $parameter) {
-            $segments[] = \sprintf('{%s:%s}', $parameter->getName(), $parameter->getType());
+            /**
+             * We want to avoid adding injected parameters to the path so we
+             * add a verification to ignore them
+             */
+            $type = $parameter->getType();
+            if ($type instanceof ReflectionNamedType && false === $type->isBuiltin() && is_a($type->getName(), Request::class, true)) {
+                continue;
+            }
+            $segments[] = \sprintf('{%s:%s}', $parameter->getName(), $type);
         }
 
         return '/' . implode('/', $segments);

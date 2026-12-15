@@ -10,6 +10,8 @@ use Ludens\Http\Request;
 use Ludens\Http\Response;
 use Ludens\Routing\RouteCollection;
 use Ludens\View\ViewRenderer;
+use ReflectionMethod;
+use ReflectionNamedType;
 
 final class Dispatcher
 {
@@ -24,9 +26,21 @@ final class Dispatcher
         }
 
         $route = $match->route;
+        $method = new ReflectionMethod($route->controller, $route->action);
         $arguments = [];
-        foreach ($match->values as $name => $parameters) {
-            $arguments[$name] = ParameterCaster::castValue($parameters['value'], $parameters['type']);
+        foreach ($method->getParameters() as $parameter) {
+            $name = $parameter->getName();
+            $type = $parameter->getType();
+
+            /**
+             * Inject automatically the Request object if it's needed in the method parameters
+             */
+            if ($type instanceof ReflectionNamedType && Request::class === $type->getName()) {
+                $arguments[$name] = $request;
+                continue;
+            }
+
+            $arguments[$name] = ParameterCaster::castValue($match->values[$name]['value'], $match->values[$name]['type']);
         }
         
         $response = $this->container->get($route->controller)->{$route->action}(...$arguments);
