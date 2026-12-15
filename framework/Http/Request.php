@@ -11,6 +11,7 @@ final class Request
 
     public static function capture(): Request
     {
-        return new self($_SERVER['REQUEST_URI'], $_SERVER['REQUEST_METHOD']);
+        $server = Server::fromGlobals($_SERVER);
+        return new self($server->get('request_uri', '/'), $server->get('request_method', 'GET'));
     }
 }
