@@ -30,4 +30,16 @@ final class Request
         parse_str($server->get('query_string', ''), $query);
         return new self($path, $server->get('request_method', 'GET'), $query);
     }
+
+    /**
+     * @param string $key
+     * @return array<mixed>|string|null
+     */
+    public function get(string $key): null|array|string
+    {
+        if (false === isset($this->query[$key])) {
+            return null;
+        }
+        return $this->query[$key];
+    }
 }

@@ -14,11 +14,7 @@ class HomeController
 {
     public function index(Request $request): Response
     {
-        $name = 'Quentin';
-        if (isset($request->query['name'])) {
-            $name = $request->query['name'];
-        }
-        return Response::view('index', ['name' => $name]);
+        return Response::view('index', ['name' => $request->get('name')]);
     }
 
     #[Route('GET', '/about-us')]
