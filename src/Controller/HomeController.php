@@ -12,9 +12,9 @@ use Ludens\Http\Response;
 #[DefaultController]
 class HomeController
 {
-    public function index(Request $request, string $name): Response
+    public function index(Request $request): Response
     {
-        return Response::view('index', ['name' => $request->get('name')]);
+        return Response::view('index', ['name' => $request->query('name')]);
     }
 
     #[Route('GET', '/about-us')]

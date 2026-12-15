@@ -34,7 +34,7 @@ final class RouteCollection implements IteratorAggregate
         }
 
         /**
-         * There's a competition between the routes with and without dynamic segments, and it can give confusing, so
+         * There's a competition between the routes with and without dynamic segments, and it can give confusing results, so
          * we want to make routes without dynamic segments prioritary over those with dynamic segments
          */
         usort($this->routes[$method], fn (Route $a, Route $b) => $a->dynamicSegments() <=> $b->dynamicSegments());

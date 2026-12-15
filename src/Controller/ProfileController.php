@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use Ludens\Http\Request;
 use Ludens\Routing\Attribute\Route;
 use Ludens\Http\Response;
 
@@ -19,9 +20,9 @@ class ProfileController
         return Response::text('This is the profile edition page for id ' . $userId);
     }
 
-    #[Route('POST', '/profile/update/{name}')]
-    public function update(string $name): Response
+    #[Route('POST', '/profile/update')]
+    public function update(Request $request): Response
     {
-        return Response::text('Updated ' . $name);
+        return Response::text('Updated ' . $request->input('name'));
     }
 }
