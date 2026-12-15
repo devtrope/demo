@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Ludens\View;
 
-use Exception;
 use Ludens\Core\Configuration;
 use Ludens\Http\Response;
 use Twig\Environment;
