@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use App\Service\HelloWorldService;
 use Ludens\Routing\Attribute\DefaultController;
 use Ludens\Routing\Attribute\Route;
 use Ludens\Http\Response;
@@ -12,12 +11,9 @@ use Ludens\Http\Response;
 #[DefaultController]
 class HomeController
 {
-    public function __construct(private HelloWorldService $helloWorldService)
-    {}
-
     public function index(): Response
     {
-        return Response::text($this->helloWorldService->sayHelloWorld());
+        return Response::view('index');
     }
 
     #[Route('GET', '/about-us')]

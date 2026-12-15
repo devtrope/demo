@@ -7,10 +7,17 @@ namespace Ludens\Http;
 final class Response
 {
     private string $body;
+    public ?string $template = null;
 
     public function setBody(string $body): Response
     {
         $this->body = $body;
+        return $this;
+    }
+
+    public function setTemplate(string $template): Response
+    {
+        $this->template = $template;
         return $this;
     }
 
@@ -23,5 +30,10 @@ final class Response
     public static function text(string $text): Response
     {
         return new self()->setBody($text);
+    }
+
+    public static function view(string $template): Response
+    {
+        return new self()->setTemplate($template);
     }
 }
