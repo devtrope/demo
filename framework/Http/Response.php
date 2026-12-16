@@ -17,6 +17,11 @@ final class Response
     public ?string $template = null;
 
     /**
+     * @var int $status
+     */
+    private int $status = 200;
+
+    /**
      * @var array<string, mixed> $data
      */
     public array $data = [];
@@ -51,11 +56,18 @@ final class Response
         return $this;
     }
 
+    public function setStatus(int $status): Response
+    {
+        $this->status = $status;
+        return $this;
+    }
+
     /**
      * @return Response
      */
     public function send(): Response
     {
+        http_response_code($this->status);
         echo $this->body;
         return $this;
     }

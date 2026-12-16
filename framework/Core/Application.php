@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Ludens\Core;
 
 use Ludens\Container\Container;
+use Ludens\Http\Exception\NotFoundException;
 use Ludens\Http\Request;
 use Ludens\Http\Response;
 use Ludens\Routing\Matching\Dispatcher;
 use Ludens\Routing\Registration\RoutesRegistrar;
+use Ludens\View\ViewRenderer;
 
 final class Application extends Container
 {
@@ -38,6 +40,21 @@ final class Application extends Container
          * @var Dispatcher $dispatcher
          */
         $dispatcher = $this->get(Dispatcher::class);
-        return $dispatcher->dispatch($request, $routes);
+
+        try {
+            $response = $dispatcher->dispatch($request, $routes);
+        } catch (NotFoundException) {
+            $response = Response::view('error.404')->setStatus(404);
+        }
+
+        $template = $response->template;
+        if (null !== $template) {
+            /**
+             * @var ViewRenderer $renderer
+             */
+            $renderer = $this->get(ViewRenderer::class);
+            $response = $renderer->render($response);
+        }
+        return $response;
     }
 }

@@ -23,7 +23,7 @@ final class ViewRenderer
      */
     public function render(Response $response): Response
     {
-        $loader = new FilesystemLoader($this->configuration->path('views.templates'));
+        $loader = new FilesystemLoader([$this->configuration->path('views.templates'), __DIR__ . '/templates/']);
         $twig = new Environment($loader);
         /**
          * We already know that the template isn't null here, but PHPStan is an anxious little thing,

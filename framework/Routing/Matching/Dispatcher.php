@@ -9,13 +9,12 @@ use Ludens\Http\Exception\NotFoundException;
 use Ludens\Http\Request;
 use Ludens\Http\Response;
 use Ludens\Routing\RouteCollection;
-use Ludens\View\ViewRenderer;
 use ReflectionMethod;
 use ReflectionNamedType;
 
 final class Dispatcher
 {
-    public function __construct(private RouteMatcher $matcher, private Container $container, private ViewRenderer $viewRenderer)
+    public function __construct(private RouteMatcher $matcher, private Container $container)
     {}
 
     public function dispatch(Request $request, RouteCollection $routes): Response
@@ -42,11 +41,6 @@ final class Dispatcher
 
             $arguments[$name] = ParameterCaster::castValue($match->values[$name]['value'], $match->values[$name]['type']);
         }
-        
-        $response = $this->container->get($route->controller)->{$route->action}(...$arguments);
-        if (null !== $response->template) {
-            $response = $this->viewRenderer->render($response);
-        }
-        return $response;
+        return $this->container->get($route->controller)->{$route->action}(...$arguments);
     }
 }
