@@ -21,7 +21,7 @@ final class Dispatcher
     {
         $match = $this->matcher->match($request, $routes);
         if (null === $match) {
-            throw new NotFoundException("Page not found");
+            throw new NotFoundException;
         }
 
         $route = $match->route;

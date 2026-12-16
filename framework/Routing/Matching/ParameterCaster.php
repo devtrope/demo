@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Ludens\Routing\Matching;
 
+use Ludens\Http\Exception\NotFoundException;
+
 final class ParameterCaster
 {
     public static function castValue(string $value, string $type): mixed {
@@ -13,7 +15,7 @@ final class ParameterCaster
 
         if ('int' === $type) {
             if (false === filter_var($value, FILTER_VALIDATE_INT)) {
-                throw new \Exception("404 page not found");
+                throw new NotFoundException;
             }
             return (int) $value;
         }

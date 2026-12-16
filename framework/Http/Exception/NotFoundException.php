@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace Ludens\Http\Exception;
 
-use Exception;
-use Throwable;
-
-final class NotFoundException extends Exception
+final class NotFoundException extends HttpException
 {
-    public function __construct(string $message = "", int $code = 0, Throwable|null $previous = null)
+    public function __construct(string $message = "Page not found")
     {
-        parent::__construct($message, $code, $previous);
+        parent::__construct(404, $message);
     }
 }

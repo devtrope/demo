@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Ludens\Core;
 
 use Ludens\Container\Container;
-use Ludens\Http\Exception\NotFoundException;
+use Ludens\Http\Exception\HttpException;
 use Ludens\Http\Request;
 use Ludens\Http\Response;
 use Ludens\Routing\Matching\Dispatcher;
@@ -43,8 +43,8 @@ final class Application extends Container
 
         try {
             $response = $dispatcher->dispatch($request, $routes);
-        } catch (NotFoundException) {
-            $response = Response::view('error.404')->setStatus(404);
+        } catch (HttpException $e) {
+            $response = Response::view('error.' . $e->status, ['message' => $e->getMessage()])->setStatus($e->status);
         }
 
         $template = $response->template;
