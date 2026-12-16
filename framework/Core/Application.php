@@ -12,6 +12,7 @@ use Ludens\Http\Response;
 use Ludens\Routing\Matching\Dispatcher;
 use Ludens\Routing\Registration\RoutesRegistrar;
 use Ludens\View\ViewRenderer;
+use Throwable;
 
 /**
  * Entry point of the framework, it's a dependency injection container that orchestrates
@@ -50,7 +51,15 @@ final class Application extends Container
             $whoops = new \Whoops\Run;
             $whoops->pushHandler(new \Whoops\Handler\PrettyPageHandler);
             $whoops->register();
+            return $this;
         }
+
+        /**
+         * We don't want to let PHP print errors to visitors so we log them instead
+         */
+        ini_set('display_errors', '0');
+        ini_set('log_errors', '1');
+
         return $this;
     }
 
@@ -75,6 +84,12 @@ final class Application extends Container
             $response = $dispatcher->dispatch($request, $routes);
         } catch (HttpException $e) {
             $response = Response::view('errors.' . $e->status, ['message' => $e->getMessage()])->setStatus($e->status);
+        } catch (Throwable $e) {
+            if ('local' === $this->configuration->get('app.env')) {
+                throw $e;
+            }
+            error_log((string) $e);
+            return Response::view('errors.500')->setStatus(500);
         }
 
         $template = $response->template;
