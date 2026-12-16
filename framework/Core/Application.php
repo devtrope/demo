@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Ludens\Core;
 
+use Dotenv\Dotenv;
 use Ludens\Container\Container;
 use Ludens\Http\Exception\HttpException;
 use Ludens\Http\Request;
@@ -21,21 +22,35 @@ final class Application extends Container
     /**
      * @param Configuration $configuration
      */
-    public function __construct(Configuration $configuration)
+    private function __construct(private Configuration $configuration)
     {
         $this->set(self::class, $this);
-        $this->set(Configuration::class, $configuration);
+        $this->set(Configuration::class, $this->configuration);
         $this->set(Container::class, $this);
+    }
+
+    /**
+     * @param string $basePath
+     * @return Application
+     */
+    public static function boot(string $basePath): Application
+    {
+        $dotenv = Dotenv::createImmutable($basePath);
+        $dotenv->load();
+        $configuration = (new ConfigurationLoader())->load($basePath);
+        return new self($configuration)->loadErrorHandling();
     }
 
     /**
      * @return Application
      */
-    public function loadErrorHandling(): Application
+    private function loadErrorHandling(): Application
     {
-        $whoops = new \Whoops\Run;
-        $whoops->pushHandler(new \Whoops\Handler\PrettyPageHandler);
-        $whoops->register();
+        if ('local' === $this->configuration->get('app.env')) {
+            $whoops = new \Whoops\Run;
+            $whoops->pushHandler(new \Whoops\Handler\PrettyPageHandler);
+            $whoops->register();
+        }
         return $this;
     }
 

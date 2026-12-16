@@ -37,5 +37,5 @@ final class Configuration
     public function path(string $key): string
     {
         return $this->path . '/' . trim((string) $this->get($key), '/') . '/';
-    } 
+    }
 }
