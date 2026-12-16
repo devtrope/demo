@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Ludens\Container;
 
 use Closure;
-use Exception;
+use Ludens\Container\Exception\CircularDependencyException;
+use Ludens\Container\Exception\UninstantiableClassException;
+use Ludens\Container\Exception\UnresolvableClassException;
+use Ludens\Container\Exception\UnresolvableParameterException;
 use ReflectionClass;
 use ReflectionNamedType;
 
@@ -26,9 +29,9 @@ class Container
      */
     private array $resolving = [];
 
-    public function set(string $identifer, object $instance): void
+    public function set(string $identifier, object $instance): void
     {
-        $this->instances[$identifer] = $instance;
+        $this->instances[$identifier] = $instance;
     }
 
     public function bind(string $identifier, Closure $factory): void
@@ -43,7 +46,7 @@ class Container
         }
 
         if (isset($this->resolving[$identifier])) {
-            throw new Exception(\sprintf(
+            throw new CircularDependencyException(\sprintf(
                 "Circular dependency detected on %s",
                 $identifier
             ));
@@ -59,7 +62,7 @@ class Container
     public function build(string $class): object
     {
         if (false === class_exists($class)) {
-            throw new Exception(\sprintf(
+            throw new UnresolvableClassException(\sprintf(
                 "Cannot resolve %s",
                 $class
             ));
@@ -67,7 +70,7 @@ class Container
 
         $reflection = new ReflectionClass($class);
         if (false === $reflection->isInstantiable()) {
-            throw new Exception(\sprintf(
+            throw new UninstantiableClassException(\sprintf(
                 "%s is not instantiable",
                 $class
             ));
@@ -92,8 +95,8 @@ class Container
                 continue;
             }
 
-            throw new Exception(\sprintf(
-                "Cannot resolve parameter %s of %s:__construct()",
+            throw new UnresolvableParameterException(\sprintf(
+                "Cannot resolve parameter %s of %s::__construct()",
                 $parameter->getName(),
                 $class
             ));
