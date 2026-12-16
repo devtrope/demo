@@ -18,6 +18,14 @@ final class Application extends Container
         $this->set(Configuration::class, $configuration);
     }
 
+    public function loadErrorHandling(): Application
+    {
+        $whoops = new \Whoops\Run;
+        $whoops->pushHandler(new \Whoops\Handler\PrettyPageHandler);
+        $whoops->register();
+        return $this;
+    }
+
     public function run(Request $request): Response
     {
         /**

@@ -6,7 +6,8 @@
         }
     },
     "require-dev": {
-        "phpstan/phpstan": "^2.4"
+        "phpstan/phpstan": "^2.4",
+        "filp/whoops": "^2.19"
     },
     "require": {
         "twig/twig": "^3.31"
