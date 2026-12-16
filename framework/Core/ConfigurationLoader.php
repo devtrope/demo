@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Ludens\Core;
 
-use Exception;
+use Ludens\Core\Exception\ConfigurationFilesPatternException;
 
 final class ConfigurationLoader
 {
     /**
      * @param string $path
+     * @throws ConfigurationFilesPatternException
      * @return Configuration
      */
     public function load(string $path): Configuration
@@ -17,7 +18,7 @@ final class ConfigurationLoader
         $values = [];
         $configurationFiles = glob("{$path}/config/*.php");
         if (false === $configurationFiles) {
-            throw new Exception(\sprintf(
+            throw new ConfigurationFilesPatternException(\sprintf(
                 "Could not access files for the %s pattern",
                 $configurationFiles
             ));
