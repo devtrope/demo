@@ -21,6 +21,11 @@ final class RouteCollection implements IteratorAggregate
     public function add(Route $route): void
     {
         $this->routes[$route->method][] = $route;
+        /**
+         * There's a competition between the routes with and without dynamic segments, and it can give confusing results, so
+         * we want to make routes without dynamic segments prioritary over those with dynamic segments
+         */
+        usort($this->routes[$route->method], fn (Route $a, Route $b) => $a->dynamicSegments() <=> $b->dynamicSegments());
     }
 
     /**
@@ -32,12 +37,6 @@ final class RouteCollection implements IteratorAggregate
         if (false === isset($this->routes[$method])) {
             return [];
         }
-
-        /**
-         * There's a competition between the routes with and without dynamic segments, and it can give confusing results, so
-         * we want to make routes without dynamic segments prioritary over those with dynamic segments
-         */
-        usort($this->routes[$method], fn (Route $a, Route $b) => $a->dynamicSegments() <=> $b->dynamicSegments());
         return $this->routes[$method];
     }
 
