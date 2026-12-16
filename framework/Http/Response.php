@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Ludens\Http;
 
+use Exception;
+use Ludens\Http\Exception\ResponseAlreadySentException;
+
 final class Response
 {
     /**
@@ -27,16 +30,25 @@ final class Response
     public array $data = [];
 
     /**
-     * @var array<string, string>
+     * @var array<string, string> $headers
      */
     private array $headers = [];
 
     /**
+     * @var bool $hasBeenSent
+     */
+    private bool $hasBeenSent = false;
+
+    /**
      * @param string $body
+     * @throws ResponseAlreadySentException
      * @return Response
      */
     public function setBody(string $body): Response
     {
+        if ($this->hasBeenSent) {
+            throw new ResponseAlreadySentException;
+        }
         $this->body = $body;
         return $this;
     }
@@ -63,30 +75,49 @@ final class Response
 
     /**
      * @param int $status
+     * @throws ResponseAlreadySentException
      * @return Response
      */
     public function setStatus(int $status): Response
     {
+        if ($this->hasBeenSent) {
+            throw new ResponseAlreadySentException;
+        }
         $this->status = $status;
         return $this;
     }
 
+    /**
+     * @param string $name
+     * @param string $value
+     * @throws ResponseAlreadySentException
+     * @return Response
+     */
     public function setHeader(string $name, string $value): Response
     {
+        if ($this->hasBeenSent) {
+            throw new ResponseAlreadySentException;
+        }
         $this->headers[$name] = $value;
         return $this;
     }
 
     /**
+     * @throws ResponseAlreadySentException
      * @return Response
      */
     public function send(): Response
     {
+        if ($this->hasBeenSent) {
+            throw new ResponseAlreadySentException;
+        }
+
         http_response_code($this->status);
         foreach ($this->headers as $name => $value) {
             header("{$name}: {$value}");
         }
         echo $this->body;
+        $this->hasBeenSent = true;
         return $this;
     }
 
