@@ -17,7 +17,7 @@ class ProfileController
 
     public function edit(int $userId): Response
     {
-        return Response::text('This is the profile edition page for id ' . $userId);
+        return Response::json(['user_id' => $userId]);
     }
 
     #[Route('POST', '/profile/update')]

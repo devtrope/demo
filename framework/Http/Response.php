@@ -27,6 +27,11 @@ final class Response
     public array $data = [];
 
     /**
+     * @var array<string, string>
+     */
+    private array $headers = [];
+
+    /**
      * @param string $body
      * @return Response
      */
@@ -56,9 +61,19 @@ final class Response
         return $this;
     }
 
+    /**
+     * @param int $status
+     * @return Response
+     */
     public function setStatus(int $status): Response
     {
         $this->status = $status;
+        return $this;
+    }
+
+    public function setHeader(string $name, string $value): Response
+    {
+        $this->headers[$name] = $value;
         return $this;
     }
 
@@ -68,6 +83,9 @@ final class Response
     public function send(): Response
     {
         http_response_code($this->status);
+        foreach ($this->headers as $name => $value) {
+            header("{$name}: {$value}");
+        }
         echo $this->body;
         return $this;
     }
@@ -89,5 +107,14 @@ final class Response
     public static function view(string $template, array $data = []): Response
     {
         return new self()->setTemplate($template)->setData($data);
+    }
+
+    /**
+     * @param array<mixed> $data
+     * @return Response
+     */
+    public static function json(array $data): Response
+    {
+        return new self()->setBody(json_encode($data, JSON_THROW_ON_ERROR))->setHeader('Content-Type', 'application/json');
     }
 }
