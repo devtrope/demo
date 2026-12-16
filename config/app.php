@@ -1,5 +1,6 @@
 <?php
 
 return [
-    'env' => $_ENV['APP_ENV'],
+    'name' => env('APP_NAME', 'Ludens'),
+    'env' => env('APP_ENV', 'local'),
 ];
