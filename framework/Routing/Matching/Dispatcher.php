@@ -39,6 +39,14 @@ final class Dispatcher
                 continue;
             }
 
+            /**
+             * Case of an optional parameter with a default value, we don't want the dispatcher to fail here,
+             * so the value is ignored and the default value will be used
+             */
+            if (false === isset($match->values[$name])) {
+                continue;
+            }
+
             $arguments[$name] = ParameterCaster::castValue($match->values[$name]['value'], $match->values[$name]['type']);
         }
         return $this->container->get($route->controller)->{$route->action}(...$arguments);

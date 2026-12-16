@@ -16,18 +16,25 @@ final class PathBuilder
     public function __construct(private Configuration $configuration)
     {}
 
-    public function build(ControllerDescriptor $controller, ReflectionMethod $method, bool $isDefaultController): string
+    /**
+     * @param ControllerDescriptor $controller
+     * @param ReflectionMethod $method
+     * @param bool $isDefaultController
+     * @return list<string>
+     */
+    public function build(ControllerDescriptor $controller, ReflectionMethod $method, bool $isDefaultController): array
     {
-        $segments = [];
+        $base = [];
 
         if (false === $isDefaultController) {
-            $segments[] = $controller->name;
+            $base[] = $controller->name;
         }
 
         if ($method->getName() !== $this->configuration->get('routing.default.method', self::DEFAULT_METHOD)) {
-            $segments[] = $method->getName();
+            $base[] = $method->getName();
         }
 
+        $required = $optional = [];
         foreach ($method->getParameters() as $parameter) {
             /**
              * We want to avoid adding injected parameters to the path so we
@@ -37,9 +44,33 @@ final class PathBuilder
             if ($type instanceof ReflectionNamedType && false === $type->isBuiltin() && is_a($type->getName(), Request::class, true)) {
                 continue;
             }
-            $segments[] = \sprintf('{%s:%s}', $parameter->getName(), $type);
+
+            /**
+             * If a parameter is nullable, we want to avoid having the '?' in the path,
+             * and getName() does not keep the nullable value and only the parameter name
+             */
+            $typeName = 'string';
+            if ($type instanceof ReflectionNamedType) {
+                $typeName = $type->getName();
+            }
+
+            if ($parameter->isDefaultValueAvailable()) {
+                $optional[] = \sprintf('{%s:%s}', $parameter->getName(), $typeName);
+                continue;
+            }
+
+            $required[] = \sprintf('{%s:%s}', $parameter->getName(), $typeName);
         }
 
-        return '/' . implode('/', $segments);
+        $paths = [];
+        $segments = [...$base, ...$required];
+        $paths[] = '/' . implode('/', $segments);
+
+        foreach ($optional as $segment) {
+            $segments[] = $segment;
+            $paths[] = '/' . implode('/', $segments);
+        }
+
+        return $paths;
     }
 }

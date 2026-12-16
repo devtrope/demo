@@ -9,7 +9,8 @@ use Ludens\Routing\Exception\RoutingException;
 
 final class ParameterCaster
 {
-    public static function castValue(string $value, string $type): mixed {
+    public static function castValue(string $value, string $type): mixed
+    {
         if ('string' === $type) {
             return $value;
         }
@@ -21,9 +22,14 @@ final class ParameterCaster
             return (int) $value;
         }
 
-        throw new RoutingException(\sprintf(
-            "Unsupported type %s",
-            $type
-        ));
+        if ('bool' === $type) {
+            $bool = filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+            if (null === $bool) {
+                throw new NotFoundException;
+            }
+            return $bool;
+        }
+
+        throw new RoutingException(\sprintf("Unsupported type %s", $type));
     }
 }

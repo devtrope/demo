@@ -15,8 +15,11 @@ class ProfileController
         return Response::text('This is the profile page');
     }
 
-    public function edit(int $userId): Response
+    public function edit(int $userId, bool $asText = true): Response
     {
+        if ($asText) {
+            return Response::text('user_id ' . $userId);
+        }
         return Response::json(['user_id' => $userId]);
     }
 

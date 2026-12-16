@@ -82,8 +82,10 @@ final class RoutesRegistrar
                     }
                 }
                 
-                $path = $this->pathBuilder->build($controller, $method, $isDefault);
-                $this->routes->add(new Route('GET', $path, $reflection->getName(), $method->getName(), $name));
+                $paths = $this->pathBuilder->build($controller, $method, $isDefault);
+                foreach ($paths as $path) {
+                    $this->routes->add(new Route('GET', $path, $reflection->getName(), $method->getName(), $name));
+                }
             }
         }
         return $this->routes;
