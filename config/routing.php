@@ -5,7 +5,4 @@ return [
         'directory' => 'src/Controller',
         'namespace' => 'App\\Controller',
     ],
-    'default' => [
-        'method' => 'index'
-    ],
 ];

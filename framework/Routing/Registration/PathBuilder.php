@@ -11,6 +11,8 @@ use ReflectionNamedType;
 
 final class PathBuilder
 {
+    private const string DEFAULT_METHOD = 'index';
+
     public function __construct(private Configuration $configuration)
     {}
 
@@ -22,7 +24,7 @@ final class PathBuilder
             $segments[] = $controller->name;
         }
 
-        if ($method->getName() !== $this->configuration->get('routing.default.method')) {
+        if ($method->getName() !== $this->configuration->get('routing.default.method', self::DEFAULT_METHOD)) {
             $segments[] = $method->getName();
         }
 
