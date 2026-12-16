@@ -6,9 +6,21 @@ namespace Ludens\Routing;
 
 final readonly class Route
 {
+    /**
+     * @param string $method
+     * @param string $path
+     * @param string $controller
+     * @param string $action
+     * @param string $name
+     */
     public function __construct(public string $method, public string $path, public string $controller, public string $action, public string $name)
     {}
 
+    /**
+     * Return the number of dynamic segments retrieved from the route path
+     *
+     * @return int
+     */
     public function dynamicSegments(): int
     {
         return substr_count($this->path, '{');

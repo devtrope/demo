@@ -15,30 +15,45 @@ use ReflectionNamedType;
 class Container
 {
     /**
-     * @var array<string, object>
+     * @var array<string, object> $instances
      */
     private array $instances = [];
 
     /**
-     * @var array<string, Closure>
+     * @var array<string, Closure> $factories
      */
     private array $factories = [];
 
     /**
-     * @var array<string, true>
+     * @var array<string, true> $resolving
      */
     private array $resolving = [];
 
+    /**
+     * @param string $identifier
+     * @param object $instance
+     * @return void
+     */
     public function set(string $identifier, object $instance): void
     {
         $this->instances[$identifier] = $instance;
     }
 
+    /**
+     * @param string $identifier
+     * @param Closure $factory
+     * @return void
+     */
     public function bind(string $identifier, Closure $factory): void
     {
         $this->factories[$identifier] = $factory;
     }
 
+    /**
+     * @param string $identifier
+     * @throws CircularDependencyException
+     * @return object
+     */
     public function get(string $identifier): object
     {
         if (isset($this->instances[$identifier])) {
@@ -59,6 +74,13 @@ class Container
         return $this->instances[$identifier] = $instance;
     }
 
+    /**
+     * @param string $class
+     * @throws UnresolvableClassException
+     * @throws UninstantiableClassException
+     * @throws UnresolvableParameterException
+     * @return object
+     */
     public function build(string $class): object
     {
         if (false === class_exists($class)) {

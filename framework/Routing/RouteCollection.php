@@ -18,6 +18,10 @@ final class RouteCollection implements IteratorAggregate
      */
     private array $routes = [];
 
+    /**
+     * @param Route $route
+     * @return void
+     */
     public function add(Route $route): void
     {
         $this->routes[$route->method][] = $route;
@@ -40,6 +44,11 @@ final class RouteCollection implements IteratorAggregate
         return $this->routes[$method];
     }
 
+    /**
+     * @param string $method
+     * @param string $path
+     * @return Route|null
+     */
     public function forPath(string $method, string $path): ?Route
     {
         foreach ($this->forMethod($method) as $route) {

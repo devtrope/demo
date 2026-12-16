@@ -13,6 +13,10 @@ final readonly class RoutePattern
     private function __construct(private array $segments, private array $types)
     {}
     
+    /**
+     * @param string $path
+     * @return RoutePattern
+     */
     public static function parse(string $path): RoutePattern
     {
         $segments = $types = [];

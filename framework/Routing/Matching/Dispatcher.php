@@ -14,9 +14,19 @@ use ReflectionNamedType;
 
 final class Dispatcher
 {
+    /**
+     * @param RouteMatcher $matcher
+     * @param Container $container
+     */
     public function __construct(private RouteMatcher $matcher, private Container $container)
     {}
 
+    /**
+     * @param Request $request
+     * @param RouteCollection $routes
+     * @throws NotFoundException
+     * @return Response
+     */
     public function dispatch(Request $request, RouteCollection $routes): Response
     {
         $match = $this->matcher->match($request, $routes);

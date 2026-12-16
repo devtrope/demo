@@ -21,6 +21,11 @@ final class Server
         return new self($server);
     }
 
+    /**
+     * @param string $key
+     * @param string $default
+     * @return string
+     */
     public function get(string $key, string $default): string
     {
         if (false === isset($this->server[strtoupper($key)]) || false === \is_string($this->server[strtoupper($key)])) {

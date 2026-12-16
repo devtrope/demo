@@ -12,14 +12,25 @@ use Ludens\Routing\Matching\Dispatcher;
 use Ludens\Routing\Registration\RoutesRegistrar;
 use Ludens\View\ViewRenderer;
 
+/**
+ * Entry point of the framework, it's a dependency injection container that orchestrates
+ * the handling of a request.
+ */
 final class Application extends Container
 {
+    /**
+     * @param Configuration $configuration
+     */
     public function __construct(Configuration $configuration)
     {
         $this->set(self::class, $this);
         $this->set(Configuration::class, $configuration);
+        $this->set(Container::class, $this);
     }
 
+    /**
+     * @return Application
+     */
     public function loadErrorHandling(): Application
     {
         $whoops = new \Whoops\Run;
@@ -28,6 +39,10 @@ final class Application extends Container
         return $this;
     }
 
+    /**
+     * @param Request $request
+     * @return Response
+     */
     public function run(Request $request): Response
     {
         /**
@@ -44,7 +59,7 @@ final class Application extends Container
         try {
             $response = $dispatcher->dispatch($request, $routes);
         } catch (HttpException $e) {
-            $response = Response::view('error.' . $e->status, ['message' => $e->getMessage()])->setStatus($e->status);
+            $response = Response::view('errors.' . $e->status, ['message' => $e->getMessage()])->setStatus($e->status);
         }
 
         $template = $response->template;

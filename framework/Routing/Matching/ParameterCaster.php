@@ -9,6 +9,13 @@ use Ludens\Routing\Exception\RoutingException;
 
 final class ParameterCaster
 {
+    /**
+     * @param string $value
+     * @param string $type
+     * @throws NotFoundException
+     * @throws RoutingException
+     * @return mixed
+     */
     public static function castValue(string $value, string $type): mixed
     {
         if ('string' === $type) {

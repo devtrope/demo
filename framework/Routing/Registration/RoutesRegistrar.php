@@ -17,6 +17,11 @@ use ReflectionNamedType;
 
 final class RoutesRegistrar
 {
+    /**
+     * @param Configuration $configuration
+     * @param RouteCollection $routes
+     * @param PathBuilder $pathBuilder
+     */
     public function __construct(
         private Configuration $configuration,
         private RouteCollection $routes,

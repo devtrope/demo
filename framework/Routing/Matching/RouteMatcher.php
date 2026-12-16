@@ -9,6 +9,11 @@ use Ludens\Routing\RouteCollection;
 
 final class RouteMatcher
 {
+    /**
+     * @param Request $request
+     * @param RouteCollection $routes
+     * @return RouteMatch|null
+     */
     public function match(Request $request, RouteCollection $routes): ?RouteMatch
     {
         foreach ($routes->forMethod($request->method) as $route) {

@@ -13,6 +13,11 @@ final class Configuration
     public function __construct(private array $values, private string $path)
     {}
 
+    /**
+     * @param string $key
+     * @param null|string $default
+     * @return null|string
+     */
     public function get(string $key, ?string $default = null): ?string
     {
         $value = $this->values;
@@ -25,6 +30,10 @@ final class Configuration
         return $value;
     }
 
+    /**
+     * @param string $key
+     * @return string
+     */
     public function path(string $key): string
     {
         return $this->path . '/' . trim((string) $this->get($key), '/') . '/';

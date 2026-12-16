@@ -19,6 +19,9 @@ final class Request
         public readonly array $body = []
     ){}
 
+    /**
+     * @return Request
+     */
     public static function capture(): Request
     {
         $server = Server::fromGlobals($_SERVER);

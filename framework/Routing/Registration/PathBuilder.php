@@ -11,8 +11,14 @@ use ReflectionNamedType;
 
 final class PathBuilder
 {
+    /**
+     * @var string
+     */
     private const string DEFAULT_METHOD = 'index';
 
+    /**
+     * @param Configuration $configuration
+     */
     public function __construct(private Configuration $configuration)
     {}
 

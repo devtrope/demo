@@ -8,9 +8,20 @@ use Ludens\Routing\Exception\RoutingException;
 
 final readonly class ControllerDescriptor
 {
+    /**
+     * @param string $class
+     * @param string $name
+     */
     public function __construct(public string $class, public string $name)
     {}
 
+    /**
+     * @param string $file
+     * @param null|string $namespace
+     * @param null|string $directory
+     * @throws RoutingException
+     * @return ControllerDescriptor
+     */
     public static function fromFile(string $file, ?string $namespace, ?string $directory): ControllerDescriptor
     {
         if (null === $namespace || null === $directory) {
