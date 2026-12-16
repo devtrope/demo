@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Ludens\Routing\Registration;
 
-use Exception;
 use Ludens\Routing\Attribute\DefaultController;
 use Ludens\Routing\Registration\PathBuilder;
 use Ludens\Core\Configuration;
 use Ludens\Http\Response;
+use Ludens\Routing\Exception\RoutingException;
 use Ludens\Routing\Route;
 use Ludens\Routing\RouteCollection;
 use ReflectionClass;
@@ -27,7 +27,7 @@ final class RoutesRegistrar
      * Register the routes added manually with the Route attribute and automatically when
      * nothing is specified in the controllers
      *
-     * @throws Exception
+     * @throws RoutingException
      * @return RouteCollection
      */
     public function register(): RouteCollection
@@ -39,7 +39,7 @@ final class RoutesRegistrar
                 $this->configuration->path('routing.controller.directory')
             );
             if (false === \class_exists($controller->class)) {
-                throw new Exception(\sprintf(
+                throw new RoutingException(\sprintf(
                     "The %s class does not exist",
                     $controller->class
                 ));
@@ -103,14 +103,14 @@ final class RoutesRegistrar
      * Recursive search of a specified pattern
      *
      * @param string $pattern
-     * @throws Exception
+     * @throws RoutingException
      * @return list<string>
      */
     private function rglob(string $pattern): array
     {
         $controllerFiles = glob($pattern);
         if (false === $controllerFiles) {
-            throw new Exception(\sprintf(
+            throw new RoutingException(\sprintf(
                 "Could not access files for the %s pattern",
                 $pattern
             ));
@@ -118,7 +118,7 @@ final class RoutesRegistrar
 
         $directories = glob(dirname($pattern) . '/*', GLOB_ONLYDIR | GLOB_NOSORT);
         if (false === $directories) {
-            throw new Exception(\sprintf(
+            throw new RoutingException(\sprintf(
                 "Could not access files for the %s pattern",
                 dirname($pattern) . '/*'
             ));

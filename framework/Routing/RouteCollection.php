@@ -57,13 +57,11 @@ final class RouteCollection implements IteratorAggregate
     public function getIterator(): ArrayIterator
     {
         $routes = [];
-
         foreach ($this->routes as $routesByMethod) {
             foreach ($routesByMethod as $route) {
                 $routes[] = $route;
             }
         }
-
         return new ArrayIterator($routes);
     }
 }

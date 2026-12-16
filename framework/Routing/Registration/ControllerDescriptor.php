@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Ludens\Routing\Registration;
 
-use Exception;
-use UnexpectedValueException;
+use Ludens\Routing\Exception\RoutingException;
 
 final readonly class ControllerDescriptor
 {
@@ -15,7 +14,7 @@ final readonly class ControllerDescriptor
     public static function fromFile(string $file, ?string $namespace, ?string $directory): ControllerDescriptor
     {
         if (null === $namespace || null === $directory) {
-            throw new Exception(\sprintf(
+            throw new RoutingException(\sprintf(
                 "Can't extract informations from controller as all data are not provided, expected namespace and directory, got '%s' and '%s'",
                 $namespace,
                 $directory
@@ -24,7 +23,7 @@ final readonly class ControllerDescriptor
         $shortName = str_replace($directory, '', trim($file, '.php'));
         $baseName = preg_replace('/Controller$/', '', $shortName);
         if (false === \is_string($baseName)) {
-            throw new UnexpectedValueException(\sprintf(
+            throw new RoutingException(\sprintf(
                 "Could not retrieve base name of controller %s, string expected, %s given",
                 $shortName,
                 get_debug_type($baseName)

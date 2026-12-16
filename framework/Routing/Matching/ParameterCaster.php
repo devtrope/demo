@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Ludens\Routing\Matching;
 
 use Ludens\Http\Exception\NotFoundException;
+use Ludens\Routing\Exception\RoutingException;
 
 final class ParameterCaster
 {
@@ -20,6 +21,9 @@ final class ParameterCaster
             return (int) $value;
         }
 
-        throw new \InvalidArgumentException("Unsupported type $type");
+        throw new RoutingException(\sprintf(
+            "Unsupported type %s",
+            $type
+        ));
     }
 }
