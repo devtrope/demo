@@ -6,6 +6,10 @@ namespace Ludens\Core;
 
 use Ludens\Core\Exception\ConfigurationFilesPatternException;
 
+/**
+ * Search for the configuration files on the project configuration directory
+ * and load them in the Configuration class to be retrieved and used in the framework
+ */
 final class ConfigurationLoader
 {
     /**
