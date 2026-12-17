@@ -7,6 +7,8 @@ namespace Ludens\Core;
 use Dotenv\Dotenv;
 use Ludens\Container\Container;
 use Ludens\Http\Exception\HttpException;
+use Ludens\Http\Middleware\AuthMiddleware;
+use Ludens\Http\Middleware\Pipeline;
 use Ludens\Http\Request;
 use Ludens\Http\Response;
 use Ludens\Routing\Matching\Dispatcher;
@@ -80,8 +82,18 @@ final class Application extends Container
          */
         $dispatcher = $this->get(Dispatcher::class);
 
+        /**
+         * @var Pipeline $pipeline
+         */
+        $pipeline = $this->get(Pipeline::class);
+
         try {
-            $response = $dispatcher->dispatch($request, $routes);
+            /**
+             * @var AuthMiddleware
+             */
+            $auth = $this->get(AuthMiddleware::class);
+            $middleware = [$auth];
+            $response = $pipeline->run($request, $middleware, fn (Request $r) => $dispatcher->dispatch($r, $routes));
         } catch (HttpException $e) {
             $response = Response::view('errors.' . $e->status, ['message' => $e->getMessage()])->setStatus($e->status);
         } catch (Throwable $e) {
