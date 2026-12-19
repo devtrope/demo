@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Ludens\Http\Middleware;
 
 use Closure;
-use Exception;
 use Ludens\Container\Container;
+use Ludens\Http\Exception\MiddlewareException;
 use Ludens\Http\Request;
 use Ludens\Http\Response;
 
@@ -33,14 +33,14 @@ final class Pipeline
 
     /**
      * @param string $class
-     * @throws Exception
+     * @throws MiddlewareException
      * @return Middleware
      */
     private function resolve(string $class): Middleware
     {
         $instance = $this->container->get($class);
         if (!$instance instanceof Middleware) {
-            throw new Exception(\sprintf("%s should implement the Middleware interface", $class));
+            throw new MiddlewareException(\sprintf("%s should implement the Middleware interface", $class));
         }
         return $instance;
     }
