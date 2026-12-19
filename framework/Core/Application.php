@@ -18,7 +18,7 @@ use Throwable;
 
 /**
  * Entry point of the framework, it's a dependency injection container that orchestrates
- * the handling of a request.
+ * the handling of a request
  */
 final class Application extends Container
 {
@@ -88,11 +88,7 @@ final class Application extends Container
         $pipeline = $this->get(Pipeline::class);
 
         try {
-            /**
-             * @var AuthMiddleware
-             */
-            $auth = $this->get(AuthMiddleware::class);
-            $middleware = [$auth];
+            $middleware = [AuthMiddleware::class];
             $response = $pipeline->run($request, $middleware, fn (Request $r) => $dispatcher->dispatch($r, $routes));
         } catch (HttpException $e) {
             $response = Response::view('errors.' . $e->status, ['message' => $e->getMessage()])->setStatus($e->status);

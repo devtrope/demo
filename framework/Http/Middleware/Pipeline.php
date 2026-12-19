@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Ludens\Http\Middleware;
 
 use Closure;
+use Exception;
+use Ludens\Container\Container;
 use Ludens\Http\Request;
 use Ludens\Http\Response;
 
@@ -14,15 +16,32 @@ use Ludens\Http\Response;
  */
 final class Pipeline
 {
+    public function __construct(private Container $container)
+    {}
+
     /**
      * @param Request $request
-     * @param list<Middleware> $middleware
+     * @param list<string> $middleware
      * @param Closure $destination
      * @return Response
      */
     public function run(Request $request, array $middleware, Closure $destination): Response
     {
-        $next = array_reduce($middleware, fn (Closure $next, Middleware $middleware) => fn (Request $r) => $middleware->process($r, $next), $destination);
+        $next = array_reduce($middleware, fn (Closure $next, string $middleware) => fn (Request $r) => $this->resolve($middleware)->process($r, $next), $destination);
         return $next($request);
+    }
+
+    /**
+     * @param string $class
+     * @throws Exception
+     * @return Middleware
+     */
+    private function resolve(string $class): Middleware
+    {
+        $instance = $this->container->get($class);
+        if (!$instance instanceof Middleware) {
+            throw new Exception(\sprintf("%s should implement the Middleware interface", $class));
+        }
+        return $instance;
     }
 }
