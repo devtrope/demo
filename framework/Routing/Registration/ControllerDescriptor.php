@@ -17,18 +17,18 @@ final readonly class ControllerDescriptor
 
     /**
      * @param string $file
-     * @param null|string $namespace
-     * @param null|string $directory
+     * @param null|string|list<string> $namespace
+     * @param null|string|list<string> $directory
      * @throws RoutingException
      * @return ControllerDescriptor
      */
-    public static function fromFile(string $file, ?string $namespace, ?string $directory): ControllerDescriptor
+    public static function fromFile(string $file, null|string|array $namespace, null|string|array $directory): ControllerDescriptor
     {
-        if (null === $namespace || null === $directory) {
+        if (false === \is_string($namespace) || false === \is_string($directory)) {
             throw new RoutingException(\sprintf(
-                "Can't extract informations from controller as all data are not provided, expected namespace and directory, got '%s' and '%s'",
-                $namespace,
-                $directory
+                "Can't extract informations from controller, string and string expected, %s and %s given",
+                get_debug_type($namespace),
+                get_debug_type($directory)
             ));
         }
         $shortName = str_replace($directory, '', trim($file, '.php'));

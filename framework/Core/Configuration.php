@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Ludens\Core;
 
+use Ludens\Core\Exception\ConfigurationException;
+
 /**
  * Give access to the configuration informations through the framework
  */
@@ -18,15 +20,14 @@ final class Configuration
 
     /**
      * @param string $key
-     * @param null|string $default
-     * @return null|string
+     * @return mixed
      */
-    public function get(string $key, ?string $default = null): ?string
+    private function find(string $key): mixed
     {
         $value = $this->values;
         foreach (explode('.', $key) as $part) {
             if (false === \is_array($value) || false === \array_key_exists($part, $value)) {
-                return $default;
+                return null;
             }
             $value = $value[$part];
         }
@@ -35,10 +36,40 @@ final class Configuration
 
     /**
      * @param string $key
+     * @param null|string $default
+     * @return null|string
+     */
+    public function get(string $key, ?string $default = null): null|string
+    {
+        $value = $this->find($key);
+        if (false === \is_string($value)) {
+            return $default;
+        }
+        return $value;
+    }
+
+    /**
+     * @param string $key
+     * @return list<string>
+     */
+    public function getList(string $key): array
+    {
+        $value = $this->find($key);
+        if (false === \is_array($value) || false === array_is_list($value)) {
+            return [];
+        }
+        return array_values(array_filter($value, \is_string(...)));
+    }
+
+    /**
+     * @param string $key
      * @return string
      */
     public function path(string $key): string
     {
-        return $this->path . '/' . trim((string) $this->get($key), '/') . '/';
+        if (false === \is_string($this->get($key))) {
+            throw new ConfigurationException(\sprintf("The configuration key should return a string, %s returned", get_debug_type($this->get($key))));
+        }
+        return $this->path . '/' . trim($this->get($key), '/') . '/';
     }
 }
