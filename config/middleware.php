@@ -1,11 +1,9 @@
 <?php
 
-use Ludens\Http\Middleware\AuthMiddleware;
-use Ludens\Http\Middleware\JsonMiddleware;
+use Ludens\Http\Middleware\SecurityHeadersMiddleware;
 
 return [
     'global' => [
-        AuthMiddleware::class,
-        JsonMiddleware::class
+        SecurityHeadersMiddleware::class
     ],
 ];

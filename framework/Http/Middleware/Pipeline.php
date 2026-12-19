@@ -27,7 +27,7 @@ final class Pipeline
      */
     public function run(Request $request, array $middleware, Closure $destination): Response
     {
-        $next = array_reduce($middleware, fn (Closure $next, string $middleware) => fn (Request $r) => $this->resolve($middleware)->process($r, $next), $destination);
+        $next = array_reduce(array_reverse($middleware), fn (Closure $next, string $middleware) => fn (Request $r) => $this->resolve($middleware)->process($r, $next), $destination);
         return $next($request);
     }
 
