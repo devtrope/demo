@@ -6,7 +6,6 @@ namespace Ludens\Core;
 
 use Dotenv\Dotenv;
 use Ludens\Container\Container;
-use Ludens\Http\Exception\HttpException;
 use Ludens\Http\Middleware\Pipeline;
 use Ludens\Http\Request;
 use Ludens\Http\Response;
@@ -89,8 +88,6 @@ final class Application extends Container
         try {
             $middleware = $this->configuration->getList('middleware.global');
             $response = $pipeline->run($request, $middleware, fn (Request $r) => $dispatcher->dispatch($r, $routes));
-        } catch (HttpException $e) {
-            $response = Response::view('errors.' . $e->status, ['message' => $e->getMessage()])->setStatus($e->status);
         } catch (Throwable $e) {
             if ('local' === $this->configuration->get('app.env')) {
                 throw $e;

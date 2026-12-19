@@ -1,9 +1,11 @@
 <?php
 
+use Ludens\Http\Middleware\ErrorHandlingMiddleware;
 use Ludens\Http\Middleware\SecurityHeadersMiddleware;
 
 return [
     'global' => [
-        SecurityHeadersMiddleware::class
+        SecurityHeadersMiddleware::class,
+        ErrorHandlingMiddleware::class,
     ],
 ];
