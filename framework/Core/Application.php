@@ -103,7 +103,7 @@ final class Application extends Container
                 throw $e;
             }
             error_log((string) $e);
-            return Response::view('errors.500')->setStatus(500);
+            $response = Response::view('errors.500')->setStatus(500);
         }
 
         $template = $response->template;
