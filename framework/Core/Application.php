@@ -47,7 +47,7 @@ final class Application extends Container
      */
     public static function boot(string $basePath): Application
     {
-        $dotenv = Dotenv::createImmutable($basePath);
+        $dotenv = Dotenv::createUnsafeImmutable($basePath);
         $dotenv->load();
         $configuration = (new ConfigurationLoader())->load($basePath);
         return new self($configuration)->loadErrorHandling();
