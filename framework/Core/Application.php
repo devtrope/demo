@@ -8,6 +8,7 @@ use Dotenv\Dotenv;
 use Ludens\Container\Container;
 use Ludens\Http\Middleware\ErrorHandlingMiddleware;
 use Ludens\Http\Middleware\Pipeline;
+use Ludens\Http\Middleware\ResponseRendererMiddleware;
 use Ludens\Http\Middleware\SecurityHeadersMiddleware;
 use Ludens\Http\Request;
 use Ludens\Http\Response;
@@ -28,6 +29,7 @@ final class Application extends Container
      */
     private const array CORE_MIDDLEWARE = [
         SecurityHeadersMiddleware::class,
+        ResponseRendererMiddleware::class,
         ErrorHandlingMiddleware::class,
     ];
 
@@ -97,23 +99,25 @@ final class Application extends Container
         $pipeline = $this->get(Pipeline::class);
 
         try {
-            $response = $pipeline->run($request, self::CORE_MIDDLEWARE, fn (Request $r) => $dispatcher->dispatch($r, $routes));
+            return $pipeline->run($request, self::CORE_MIDDLEWARE, fn (Request $r) => $dispatcher->dispatch($r, $routes));
         } catch (Throwable $e) {
             if ('local' === $this->configuration->get('app.env')) {
                 throw $e;
             }
             error_log((string) $e);
-            $response = Response::view('errors.500')->setStatus(500);
+            return $this->internalServerError();
         }
+    }
 
-        $template = $response->template;
-        if (null !== $template) {
-            /**
-             * @var ViewRenderer $renderer
-             */
-            $renderer = $this->get(ViewRenderer::class);
-            $response = $renderer->render($response);
-        }
-        return $response;
+    /**
+     * @return Response
+     */
+    private function internalServerError(): Response
+    {
+        /**
+         * @var ViewRenderer $renderer
+         */
+        $renderer = $this->get(ViewRenderer::class);
+        return $renderer->render(Response::view('errors.500')->setStatus(500));
     }
 }
