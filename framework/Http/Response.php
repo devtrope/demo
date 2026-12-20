@@ -127,7 +127,7 @@ final class Response
      */
     public static function text(string $text): Response
     {
-        return new self()->setBody($text)->setHeader('Content-Type', 'text/plain; charset=utf-8');
+        return new self()->setBody($text)->setHeader('Content-Type', 'text/plain; charset=UTF-8');
     }
 
     /**
@@ -137,7 +137,7 @@ final class Response
      */
     public static function view(string $template, array $data = []): Response
     {
-        return new self()->setTemplate($template)->setData($data);
+        return new self()->setTemplate($template)->setData($data)->setHeader('Content-Type', 'text/html; charset=UTF-8');
     }
 
     /**
