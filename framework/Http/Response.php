@@ -127,7 +127,7 @@ final class Response
      */
     public static function text(string $text): Response
     {
-        return new self()->setBody($text);
+        return new self()->setBody($text)->setHeader('Content-Type', 'text/plain; charset=utf-8');
     }
 
     /**
