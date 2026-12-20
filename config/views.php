@@ -1,5 +1,7 @@
 <?php
 
 return [
-    'templates' => 'templates',
+
+    'templates_directory' => 'templates',
+
 ];

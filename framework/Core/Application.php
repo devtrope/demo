@@ -6,7 +6,9 @@ namespace Ludens\Core;
 
 use Dotenv\Dotenv;
 use Ludens\Container\Container;
+use Ludens\Http\Middleware\ErrorHandlingMiddleware;
 use Ludens\Http\Middleware\Pipeline;
+use Ludens\Http\Middleware\SecurityHeadersMiddleware;
 use Ludens\Http\Request;
 use Ludens\Http\Response;
 use Ludens\Routing\Matching\Dispatcher;
@@ -20,6 +22,15 @@ use Throwable;
  */
 final class Application extends Container
 {
+    /**
+     * List of the middleware used in the framework
+     * @var list<string>
+     */
+    private const array CORE_MIDDLEWARE = [
+        SecurityHeadersMiddleware::class,
+        ErrorHandlingMiddleware::class,
+    ];
+
     /**
      * @param Configuration $configuration
      */
@@ -86,8 +97,7 @@ final class Application extends Container
         $pipeline = $this->get(Pipeline::class);
 
         try {
-            $middleware = $this->configuration->getList('middleware.global');
-            $response = $pipeline->run($request, $middleware, fn (Request $r) => $dispatcher->dispatch($r, $routes));
+            $response = $pipeline->run($request, self::CORE_MIDDLEWARE, fn (Request $r) => $dispatcher->dispatch($r, $routes));
         } catch (Throwable $e) {
             if ('local' === $this->configuration->get('app.env')) {
                 throw $e;
