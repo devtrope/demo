@@ -37,12 +37,12 @@ final class Configuration
     /**
      * @param string $key
      * @param null|string $default
-     * @return null|string
+     * @return null|string|bool
      */
-    public function get(string $key, ?string $default = null): null|string
+    public function get(string $key, ?string $default = null): null|string|bool
     {
         $value = $this->find($key);
-        if (false === \is_string($value)) {
+        if (false === \is_string($value) && false === \is_bool($value)) {
             return $default;
         }
         return $value;

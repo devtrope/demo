@@ -7,6 +7,7 @@ namespace Ludens\Core;
 use Dotenv\Dotenv;
 use Ludens\Container\Container;
 use Ludens\Http\Middleware\ErrorHandlingMiddleware;
+use Ludens\Http\Middleware\MaintenanceMiddleware;
 use Ludens\Http\Middleware\Pipeline;
 use Ludens\Http\Middleware\ResponseRendererMiddleware;
 use Ludens\Http\Middleware\SecurityHeadersMiddleware;
@@ -31,6 +32,7 @@ final class Application extends Container
         SecurityHeadersMiddleware::class,
         ResponseRendererMiddleware::class,
         ErrorHandlingMiddleware::class,
+        MaintenanceMiddleware::class,
     ];
 
     /**

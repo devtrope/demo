@@ -17,12 +17,12 @@ final readonly class ControllerDescriptor
 
     /**
      * @param string $file
-     * @param null|string|list<string> $namespace
+     * @param null|string|bool $namespace
      * @param null|string|list<string> $directory
      * @throws RoutingException
      * @return ControllerDescriptor
      */
-    public static function fromFile(string $file, null|string|array $namespace, null|string|array $directory): ControllerDescriptor
+    public static function fromFile(string $file, null|string|bool $namespace, null|string|array $directory): ControllerDescriptor
     {
         if (false === \is_string($namespace) || false === \is_string($directory)) {
             throw new RoutingException(\sprintf(
