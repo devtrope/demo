@@ -3,7 +3,7 @@
 return [
 
     'middleware' => [
-        // Register your own middleware here
+        // Register your own global middleware here
     ],
     
 ];

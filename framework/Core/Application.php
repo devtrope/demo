@@ -99,7 +99,7 @@ final class Application extends Container
         $pipeline = $this->get(Pipeline::class);
 
         try {
-            return $pipeline->run($request, self::CORE_MIDDLEWARE, fn (Request $r) => $dispatcher->dispatch($r, $routes));
+            return $pipeline->run($request, [...self::CORE_MIDDLEWARE, ...$this->configuration->getList('http.middleware')], fn (Request $r) => $dispatcher->dispatch($r, $routes));
         } catch (Throwable $e) {
             if ('local' === $this->configuration->get('app.env')) {
                 throw $e;
