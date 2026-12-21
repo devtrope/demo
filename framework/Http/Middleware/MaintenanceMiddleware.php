@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace Ludens\Http\Middleware;
 
-use Ludens\Http\Exception\MethodNotAllowedException;
 use Ludens\Http\Request;
 use Closure;
 use Ludens\Core\Configuration;
-use Ludens\Http\Exception\HttpException;
 use Ludens\Http\Exception\ServiceUnavailableException;
 use Ludens\Http\Response;
 
