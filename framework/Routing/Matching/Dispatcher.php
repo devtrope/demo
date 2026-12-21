@@ -6,6 +6,7 @@ namespace Ludens\Routing\Matching;
 
 use Ludens\Container\Container;
 use Ludens\Http\Exception\NotFoundException;
+use Ludens\Http\Middleware\Pipeline;
 use Ludens\Http\Request;
 use Ludens\Http\Response;
 use Ludens\Routing\RouteCollection;
@@ -17,8 +18,9 @@ final class Dispatcher
     /**
      * @param RouteMatcher $matcher
      * @param Container $container
+     * @param Pipeline $pipeline
      */
-    public function __construct(private RouteMatcher $matcher, private Container $container)
+    public function __construct(private RouteMatcher $matcher, private Container $container, private Pipeline $pipeline)
     {}
 
     /**
@@ -36,6 +38,17 @@ final class Dispatcher
 
         $route = $match->route;
         $method = new ReflectionMethod($route->controller, $route->action);
+        return $this->pipeline->run($request, $route->middleware, fn (Request $r) => $this->container->get($route->controller)->{$route->action}(...$this->arguments($method, $match, $r)));
+    }
+
+    /**
+     * @param ReflectionMethod $method
+     * @param RouteMatch $match
+     * @param Request $request
+     * @return array<string, mixed>
+     */
+    private function arguments(ReflectionMethod $method, RouteMatch $match, Request $request): array
+    {
         $arguments = [];
         foreach ($method->getParameters() as $parameter) {
             $name = $parameter->getName();
@@ -59,6 +72,6 @@ final class Dispatcher
 
             $arguments[$name] = ParameterCaster::castValue($match->values[$name]['value'], $match->values[$name]['type']);
         }
-        return $this->container->get($route->controller)->{$route->action}(...$arguments);
+        return $arguments;
     }
 }

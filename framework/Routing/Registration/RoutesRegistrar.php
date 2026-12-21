@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Ludens\Routing\Registration;
 
 use Ludens\Routing\Attribute\DefaultController;
+use Ludens\Routing\Attribute\Route as RouteAttribute;
 use Ludens\Routing\Registration\PathBuilder;
 use Ludens\Core\Configuration;
+use Ludens\Http\Attribute\WithMiddleware;
 use Ludens\Http\Response;
 use Ludens\Routing\Exception\RoutingException;
 use Ludens\Routing\Route;
@@ -49,8 +51,13 @@ final class RoutesRegistrar
                     $controller->class
                 ));
             }
+
+            /**
+             * @var ReflectionClass<object> $reflection
+             */
             $reflection = new ReflectionClass($controller->class);
             $isDefault = [] !== $reflection->getAttributes(DefaultController::class);
+            $classMiddleware = $this->manageMiddlewareFor($reflection);
 
             /**
              * @var ReflectionMethod $method
@@ -75,23 +82,25 @@ final class RoutesRegistrar
                  * If the route is registered manually we avoid registering it by its controller
                  * and method name
                  */
-                if (false === empty($method->getAttributes(\Ludens\Routing\Attribute\Route::class))) {
-                    $attributes = $method->getAttributes(\Ludens\Routing\Attribute\Route::class);
+                if (false === empty($method->getAttributes(RouteAttribute::class))) {
+                    $attributes = $method->getAttributes(RouteAttribute::class);
                     foreach ($attributes as $attribute) {
                         $instance = $attribute->newInstance();
                         if (null !== $instance->name) {
                             $name = $instance->name;
                         }
                         if (null !== $instance->path) {
-                            $this->routes->add(new Route($instance->method, $instance->path, $reflection->getName(), $method->getName(), $name));
+                            $middleware = array_values(array_unique([...$classMiddleware, ...$this->manageMiddlewareFor($method)]));
+                            $this->routes->add(new Route($instance->method, $instance->path, $reflection->getName(), $method->getName(), $name, $middleware));
                             continue;
                         }
                     }
                 }
                 
                 $paths = $this->pathBuilder->build($controller, $method, $isDefault);
+                $middleware = array_values(array_unique([...$classMiddleware, ...$this->manageMiddlewareFor($method)]));
                 foreach ($paths as $path) {
-                    $this->routes->add(new Route('GET', $path, $reflection->getName(), $method->getName(), $name));
+                    $this->routes->add(new Route('GET', $path, $reflection->getName(), $method->getName(), $name, $middleware));
                 }
             }
         }
@@ -139,5 +148,20 @@ final class RoutesRegistrar
             }
         }
         return $controllerFiles;
+    }
+
+    /**
+     * Return the middleware registered for a controller or a method of the controller
+     *
+     * @param ReflectionClass<object>|ReflectionMethod $target
+     * @return list<string>
+     */
+    private function manageMiddlewareFor(ReflectionClass|ReflectionMethod $target): array
+    {
+        $middleware = [];
+        foreach ($target->getAttributes(WithMiddleware::class) as $attribute) {
+            $middleware[] = $attribute->newInstance()->middleware;
+        }
+        return $middleware;
     }
 }

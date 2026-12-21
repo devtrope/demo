@@ -9,7 +9,7 @@ use Closure;
 use Ludens\Http\Response;
 
 /**
- * Add securitiy headers to every Response
+ * Add security headers to every Response
  */
 final class SecurityHeadersMiddleware implements Middleware
 {

@@ -12,8 +12,9 @@ final readonly class Route
      * @param string $controller
      * @param string $action
      * @param string $name
+     * @param list<string> $middleware
      */
-    public function __construct(public string $method, public string $path, public string $controller, public string $action, public string $name)
+    public function __construct(public string $method, public string $path, public string $controller, public string $action, public string $name, public array $middleware = [])
     {}
 
     /**
