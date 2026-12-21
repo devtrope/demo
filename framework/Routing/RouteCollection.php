@@ -6,6 +6,7 @@ namespace Ludens\Routing;
 
 use ArrayIterator;
 use IteratorAggregate;
+use Ludens\Routing\Exception\RoutingException;
 use Override;
 
 /**
@@ -24,6 +25,10 @@ final class RouteCollection implements IteratorAggregate
      */
     public function add(Route $route): void
     {
+        if (null !== $this->forPath($route->method, $route->path)) {
+            throw new RoutingException(\sprintf("Duplicated route encountered, %s is already registered", $route->path));
+        }
+
         $this->routes[$route->method][] = $route;
         /**
          * There's a competition between the routes with and without dynamic segments, and it can give confusing results, so
