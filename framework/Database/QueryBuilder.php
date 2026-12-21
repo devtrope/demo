@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Ludens\Database;
 
+use Ludens\Database\Exception\RecordNotFoundException;
 use PDO;
 
 final class QueryBuilder
@@ -42,6 +43,9 @@ final class QueryBuilder
     public function find(): mixed
     {
         $req = $this->database->getConnection()->query("SELECT {$this->columns} FROM {$this->table} WHERE {$this->where}");
+        if (false === $req->fetch(PDO::FETCH_ASSOC)) {
+            throw new RecordNotFoundException(\sprintf("Record not found in table `%s`", $this->table));
+        }
         return $req->fetch(PDO::FETCH_ASSOC);
     }
 }
