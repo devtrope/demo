@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Ludens\Database;
 
 use Ludens\Core\Configuration;
+use Ludens\Database\Exception\DatabaseException;
 use PDO;
+use PDOException;
 
 final class Database
 {
@@ -21,6 +23,7 @@ final class Database
     {}
 
     /**
+     * @throws DatabaseException
      * @return PDO
      */
     public function getConnection(): PDO
@@ -35,11 +38,16 @@ final class Database
             if (\is_bool($password)) {
                 $password = null;
             }
-            $this->connection = new PDO($dsn, $user, $password, [
-                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                PDO::ATTR_EMULATE_PREPARES => false,
-            ]);
+
+            try {
+                $this->connection = new PDO($dsn, $user, $password, [
+                    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                    PDO::ATTR_EMULATE_PREPARES => false,
+                ]);
+            } catch (PDOException $e) {
+                throw new DatabaseException($e->getMessage());
+            }
         }
         return $this->connection;
     }
