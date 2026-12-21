@@ -11,7 +11,7 @@ use Ludens\Http\Exception\ServiceUnavailableException;
 use Ludens\Http\Response;
 
 /**
- * Return a specific error page when a HTTP exception is catched
+ * Handle the response the server has to send when the maintenance mode is enabled
  */
 final class MaintenanceMiddleware implements Middleware
 {
