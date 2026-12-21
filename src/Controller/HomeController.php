@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use Ludens\Database\Database;
 use Ludens\Database\QueryBuilder;
-use Ludens\Http\Request;
 use Ludens\Routing\Attribute\DefaultController;
 use Ludens\Routing\Attribute\Route;
 use Ludens\Http\Response;
-use PDO;
 
 #[DefaultController]
 class HomeController

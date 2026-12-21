@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use Ludens\Database\QueryBuilder;
 use Ludens\Http\Request;
 use Ludens\Routing\Attribute\Route;
 use Ludens\Http\Response;
 
 class ProfileController
 {
+    public function __construct(private QueryBuilder $builder)
+    {}
+
     public function index(): Response
     {
         return Response::text('This is the profile page');
@@ -17,7 +21,8 @@ class ProfileController
 
     public function edit(int $userId = 1): Response
     {
-        return Response::json(['user_id' => $userId]);
+        $user = $this->builder->select('*')->from('users')->where('id = ' . $userId)->find();
+        return Response::json(['student_name' => $user['student_name']]);
     }
 
     #[Route('POST', '/profile/update')]

@@ -10,6 +10,7 @@ final class QueryBuilder
 {
     private string $columns;
     private string $table;
+    private string $where;
 
     public function __construct(private Database $database)
     {}
@@ -26,9 +27,21 @@ final class QueryBuilder
         return $this;
     }
 
+    public function where(string $condition): QueryBuilder
+    {
+        $this->where = $condition;
+        return $this;
+    }
+
     public function all(): array
     {
         $req = $this->database->getConnection()->query("SELECT {$this->columns} FROM {$this->table}");
         return $req->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function find(): mixed
+    {
+        $req = $this->database->getConnection()->query("SELECT {$this->columns} FROM {$this->table} WHERE {$this->where}");
+        return $req->fetch(PDO::FETCH_ASSOC);
     }
 }
