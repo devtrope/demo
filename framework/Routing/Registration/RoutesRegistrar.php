@@ -40,71 +40,107 @@ final class RoutesRegistrar
     public function register(): RouteCollection
     {
         foreach ($this->findControllerFiles() as $file) {
-            $controller = ControllerDescriptor::fromFile(
-                $file,
-                $this->configuration->get('routing.controller.namespace'),
-                $this->configuration->path('routing.controller.directory')
-            );
-            if (false === \class_exists($controller->class)) {
-                throw new RoutingException(\sprintf(
-                    "The %s class does not exist",
-                    $controller->class
-                ));
-            }
-
-            /**
-             * @var ReflectionClass<object> $reflection
-             */
-            $reflection = new ReflectionClass($controller->class);
-            $isDefault = [] !== $reflection->getAttributes(DefaultController::class);
-            $classMiddleware = $this->manageMiddlewareFor($reflection);
-
-            /**
-             * @var ReflectionMethod $method
-             */
-            foreach ($reflection->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
-                /**
-                 * @var ReflectionNamedType $returnType
-                 */
-                $returnType = $method->getReturnType();
-
-                /**
-                 * Avoid considering constructor and static methods as routes
-                 * and reject public methods without a Response type as a return value
-                 */
-                if ($method->isConstructor() || $method->isStatic() || Response::class !== $returnType->getName()) {
-                    continue;
-                }
-
-                $name = strtolower($controller->name) . '.' . strtolower($method->getName());
-
-                /**
-                 * If the route is registered manually we avoid registering it by its controller
-                 * and method name
-                 */
-                if (false === empty($method->getAttributes(RouteAttribute::class))) {
-                    $attributes = $method->getAttributes(RouteAttribute::class);
-                    foreach ($attributes as $attribute) {
-                        $instance = $attribute->newInstance();
-                        if (null !== $instance->name) {
-                            $name = $instance->name;
-                        }
-                        if (null !== $instance->path) {
-                            $middleware = array_values(array_unique([...$classMiddleware, ...$this->manageMiddlewareFor($method)]));
-                            $this->routes->add(new Route($instance->method, $instance->path, $reflection->getName(), $method->getName(), $name, $middleware));
-                            continue;
-                        }
-                    }
-                }
-                
-                $paths = $this->pathBuilder->build($controller, $method, $isDefault);
-                $middleware = array_values(array_unique([...$classMiddleware, ...$this->manageMiddlewareFor($method)]));
-                foreach ($paths as $path) {
-                    $this->routes->add(new Route('GET', $path, $reflection->getName(), $method->getName(), $name, $middleware));
-                }
-            }
+            $this->registerMethodsFromController($file);
         }
         return $this->routes;
+    }
+
+    /**
+     * @param string $file
+     * @throws RoutingException
+     * @return void
+     */
+    private function registerMethodsFromController(string $file): void
+    {
+        $controller = ControllerDescriptor::fromFile(
+            $file,
+            $this->configuration->get('routing.controller.namespace'),
+            $this->configuration->path('routing.controller.directory')
+        );
+        if (false === \class_exists($controller->class)) {
+            throw new RoutingException(\sprintf("The %s class does not exist", $controller->class));
+        }
+
+        /**
+         * @var ReflectionClass<object> $reflection
+         */
+        $reflection = new ReflectionClass($controller->class);
+        $isDefaultController = [] !== $reflection->getAttributes(DefaultController::class);
+        $classMiddleware = $this->manageMiddlewareFor($reflection);
+
+        /**
+         * @var ReflectionMethod $method
+         */
+        foreach ($reflection->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
+            if (false === $this->isRoute($method)) {
+                continue;
+            }
+            
+            $middleware = array_values(array_unique([...$classMiddleware, ...$this->manageMiddlewareFor($method)]));
+            $this->registerMethod($controller, $method, $isDefaultController, $middleware);
+        }
+    }
+
+    /**
+     * @param ControllerDescriptor $controller
+     * @param ReflectionMethod $method
+     * @param bool $isDefaultController
+     * @param list<string> $middleware
+     * @return void
+     */
+    private function registerMethod(ControllerDescriptor $controller, ReflectionMethod $method, bool $isDefaultController, array $middleware): void
+    {
+        $name = strtolower($controller->name) . '.' . strtolower($method->getName());
+        $hasManualPath = false;
+
+        foreach ($method->getAttributes(RouteAttribute::class) as $attribute) {
+            $instance = $attribute->newInstance();
+
+            if (null !== $instance->name) {
+                $name = $instance->name;
+            }
+
+            if (null === $instance->path) {
+                continue;
+            }
+
+            $hasManualPath = true;
+            $this->routes->add(new Route($instance->method, $instance->path, $controller->class, $method->getName(), $name, $middleware));
+        }
+
+        /**
+         * A manual path replaces the automatic route of the method
+         */
+        if ($hasManualPath) {
+            return;
+        }
+
+        foreach ($this->pathBuilder->build($controller, $method, $isDefaultController) as $path) {
+            $this->routes->add(new Route('GET', $path, $controller->class, $method->getName(), $name, $middleware));
+        }
+    }
+
+    /**
+     * Check if a method retrieved from the controller is a route or not
+     *
+     * @param ReflectionMethod $method
+     * @return bool
+     */
+    private function isRoute(ReflectionMethod $method): bool
+    {
+        /**
+         * @var ReflectionNamedType $returnType
+         */
+        $returnType = $method->getReturnType();
+
+        /**
+         * Avoid considering constructor and static methods as routes
+         * and reject public methods without a Response type as a return value
+         */
+        if ($method->isConstructor() || $method->isStatic() || Response::class !== $returnType->getName()) {
+            return false;
+        }
+        return true;
     }
 
     /**

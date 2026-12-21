@@ -20,11 +20,6 @@ class HomeController
     #[Route('GET', '/about-us')]
     public function about(): Response
     {
-        return Response::text('This is the about page ' . $this->text());
-    }
-
-    public function text(): string
-    {
-        return 'This is my text';
+        return Response::text('This is the about page');
     }
 }
