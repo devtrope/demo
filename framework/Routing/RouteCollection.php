@@ -38,13 +38,6 @@ final class RouteCollection implements IteratorAggregate
      */
     public function forMethod(string $method): array
     {
-        /**
-         * A HEAD request is the same as a GET except there's no body returned
-         */
-        if ('HEAD' === $method) {
-            $method = 'GET';
-        }
-
         if (false === isset($this->routes[$method])) {
             return [];
         }

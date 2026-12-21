@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Ludens\Http;
 
+use Ludens\Http\Support\HttpMethod;
+
 final class Request
 {
     /**
@@ -36,7 +38,7 @@ final class Request
             $path = $uri;
         }
         parse_str($server->get('query_string', ''), $query);
-        return new self($path, $server->get('request_method', 'GET'), $query, self::captureBody($server));
+        return new self($path, $server->get('request_method', HttpMethod::GET->name), $query, self::captureBody($server));
     }
 
     /**

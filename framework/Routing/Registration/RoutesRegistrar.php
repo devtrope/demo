@@ -11,6 +11,7 @@ use Ludens\Routing\Registration\PathBuilder;
 use Ludens\Core\Configuration;
 use Ludens\Http\Attribute\WithMiddleware;
 use Ludens\Http\Response;
+use Ludens\Http\Support\HttpMethod;
 use Ludens\Routing\Exception\RoutingException;
 use Ludens\Routing\Route;
 use Ludens\Routing\RouteCollection;
@@ -117,7 +118,7 @@ final class RoutesRegistrar
         }
 
         foreach ($this->pathBuilder->build($controller, $method, $isDefaultController) as $path) {
-            $this->routes->add(new Route('GET', $path, $controller->class, $method->getName(), $name, $middleware));
+            $this->routes->add(new Route(HttpMethod::GET->name, $path, $controller->class, $method->getName(), $name, $middleware));
         }
     }
 
