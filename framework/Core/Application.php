@@ -110,6 +110,14 @@ final class Application extends Container
     }
 
     /**
+     * @return list<string>
+     */
+    public static function getCoreMiddleware(): array
+    {
+        return self::CORE_MIDDLEWARE;
+    }
+
+    /**
      * @return Response
      */
     private function internalServerError(): Response

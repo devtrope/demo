@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Ludens\Routing\Registration;
 
+use Ludens\Core\Application;
 use Ludens\Routing\Attribute\DefaultController;
 use Ludens\Routing\Attribute\Route as RouteAttribute;
 use Ludens\Routing\Registration\PathBuilder;
@@ -190,12 +191,16 @@ final class RoutesRegistrar
      * Return the middleware registered for a controller or a method of the controller
      *
      * @param ReflectionClass<object>|ReflectionMethod $target
+     * @throws RoutingException
      * @return list<string>
      */
     private function manageMiddlewareFor(ReflectionClass|ReflectionMethod $target): array
     {
         $middleware = [];
         foreach ($target->getAttributes(WithMiddleware::class) as $attribute) {
+            if (\in_array($attribute->newInstance()->middleware, Application::getCoreMiddleware())) {
+                throw new RoutingException(\sprintf("The middleware %s can't be used as it's part of the framework operation", $attribute->newInstance()->middleware));
+            }
             $middleware[] = $attribute->newInstance()->middleware;
         }
         return $middleware;
