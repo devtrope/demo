@@ -54,7 +54,15 @@ final readonly class RoutePattern
             }
 
             if (\is_array(($segment))) {
-                $parameters[$segment['name']] = ['type' => $this->types[$segment['name']], 'value' => $parts[$index]];
+                $value = $parts[$index];
+                /**
+                 * We want to avoid sequences with percents in the value provided to the method called
+                 * so we decode the value before giving it the the method
+                 */
+                if ('string' === $this->types[$segment['name']]) {
+                    $value = rawurldecode($value);
+                }
+                $parameters[$segment['name']] = ['type' => $this->types[$segment['name']], 'value' => rawurldecode($value)];
             }
         }
         return $parameters;
