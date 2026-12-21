@@ -112,6 +112,15 @@ final class Response
             throw new ResponseAlreadySentException;
         }
 
+        /**
+         * Some mistakes send the header block and then it's impossible to modify it,
+         * when there's a var_dump in the controllers an Exception is thrown so to avoid that,
+         * we return the reponse without modifying the headers
+         */
+        if (headers_sent()) {
+            return $this;
+        }
+
         http_response_code($this->status);
         foreach ($this->headers as $name => $value) {
             header("{$name}: {$value}");
