@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Model\User;
 use Ludens\Database\QueryBuilder;
 use Ludens\Http\Request;
 use Ludens\Routing\Attribute\Route;
@@ -21,8 +22,8 @@ class ProfileController
 
     public function edit(int $userId = 1): Response
     {
-        $user = $this->builder->select('*')->from('users')->where('id = :id')->setParameter('id', $userId)->findOrFail();
-        return Response::json(['student_name' => $user['student_name']]);
+        $user = $this->builder->from(User::class)->where('id = :id')->setParameter('id', $userId)->findOrFail();
+        return Response::json(['name' => $user->getName()]);
     }
 
     #[Route('POST', '/profile/update')]

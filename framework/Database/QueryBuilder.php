@@ -7,13 +7,14 @@ namespace Ludens\Database;
 use Ludens\Database\Exception\RecordNotFoundException;
 use Ludens\Http\Exception\NotFoundException;
 use PDO;
+use ReflectionClass;
 
 final class QueryBuilder
 {
     /**
-     * @var null|string $columns
+     * @var string $columns
      */
-    private ?string $columns = null;
+    private string $columns = '*';
 
     /**
      * @var null|string $table
@@ -29,6 +30,11 @@ final class QueryBuilder
      * @var array<string, mixed> $parameters
      */
     private array $parameters = [];
+
+    /**
+     * @var null|string
+     */
+    private ?string $model = null;
 
     /**
      * @param Database $database
@@ -47,12 +53,20 @@ final class QueryBuilder
     }
 
     /**
-     * @param string $table
+     * @param string $model
      * @return QueryBuilder
      */
-    public function from(string $table): QueryBuilder
+    public function from(string $model): QueryBuilder
     {
-        $this->table = $table;
+        /**
+         * We build the table name from the model class string
+         */
+        $table = str_replace('App\\Model\\', '', $model);
+        $table = mb_strtolower($table);
+        $this->table = $table . 's';
+
+        $this->model = $model;
+
         return $this;
     }
 
@@ -78,41 +92,73 @@ final class QueryBuilder
     }
 
     /**
-     * @return array<mixed>
+     * @return array<object>
      */
     public function all(): array
     {
         $req = $this->database->getConnection()->prepare($this->buildRequest());
         $req->execute($this->parameters);
-        return $req->fetchAll(PDO::FETCH_ASSOC);
+        $results = [];
+        foreach ($req as $record) {
+            $reflection = new ReflectionClass($this->model);
+            $instance = $reflection->newInstance();
+
+            foreach ($record as $key => $value) {
+                $setter = ucwords($key, '_');
+                $setter = str_replace('_', '', $setter);
+                $setter = "set{$setter}";
+                $instance->{$setter}($value);
+            }
+
+            $results[] = $instance;
+        }
+        return $results;
     }
 
     /**
      * @throws RecordNotFoundException
-     * @return mixed
+     * @return object
      */
-    public function find(): mixed
+    public function find(): object
     {
         $req = $this->database->getConnection()->prepare($this->buildRequest());
         $req->execute($this->parameters);
         if (false === $record = $req->fetch(PDO::FETCH_ASSOC)) {
             throw new RecordNotFoundException(\sprintf("Record not found in table `%s`", $this->table));
         }
-        return $record;
+
+        $reflection = new ReflectionClass($this->model);
+        $instance = $reflection->newInstance();
+        foreach ($record as $key => $value) {
+            $setter = ucwords($key, '_');
+            $setter = str_replace('_', '', $setter);
+            $setter = "set{$setter}";
+            $instance->{$setter}($value);
+        }
+        return $instance;
     }
 
     /**
      * @throws NotFoundException
-     * @return mixed
+     * @return object
      */
-    public function findOrFail(): mixed
+    public function findOrFail(): object
     {
         $req = $this->database->getConnection()->prepare($this->buildRequest());
         $req->execute($this->parameters);
         if (false === $record = $req->fetch(PDO::FETCH_ASSOC)) {
             throw new NotFoundException;
         }
-        return $record;
+        
+        $reflection = new ReflectionClass($this->model);
+        $instance = $reflection->newInstance();
+        foreach ($record as $key => $value) {
+            $setter = ucwords($key, '_');
+            $setter = str_replace('_', '', $setter);
+            $setter = "set{$setter}";
+            $instance->{$setter}($value);
+        }
+        return $instance;
     }
 
     /**

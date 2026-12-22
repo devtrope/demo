@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Model\User;
 use Ludens\Database\QueryBuilder;
 use Ludens\Routing\Attribute\DefaultController;
 use Ludens\Routing\Attribute\Route;
@@ -17,7 +18,7 @@ class HomeController
 
     public function index(): Response
     {
-        return Response::view('index', ['users' => $this->builder->select('*')->from('users')->all()]);
+        return Response::view('index', ['users' => $this->builder->from(User::class)->all()]);
     }
 
     #[Route('GET', '/about-us')]
