@@ -21,7 +21,7 @@ class ProfileController
 
     public function edit(int $userId = 1): Response
     {
-        $user = $this->builder->select('*')->from('users')->where('id = ' . $userId)->findOrFail();
+        $user = $this->builder->select('*')->from('users')->where('id = :id')->setParameter('id', $userId)->findOrFail();
         return Response::json(['student_name' => $user['student_name']]);
     }
 
