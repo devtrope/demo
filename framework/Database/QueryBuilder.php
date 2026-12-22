@@ -4,37 +4,32 @@ declare(strict_types=1);
 
 namespace Ludens\Database;
 
-use Ludens\Database\Exception\RecordNotFoundException;
-use Ludens\Http\Exception\NotFoundException;
-use PDO;
-use ReflectionClass;
-
 final class QueryBuilder
 {
     /**
      * @var string $columns
      */
-    private string $columns = '*';
+    public string $columns = '*';
 
     /**
      * @var null|string $table
      */
-    private ?string $table = null;
+    public ?string $table = null;
 
     /**
      * @var null|string $where
      */
-    private ?string $where = null;
+    public ?string $where = null;
 
     /**
      * @var array<string, mixed> $parameters
      */
-    private array $parameters = [];
+    public array $parameters = [];
 
     /**
      * @var null|string
      */
-    private ?string $model = null;
+    public ?string $model = null;
 
     /**
      * @param Database $database
@@ -92,79 +87,9 @@ final class QueryBuilder
     }
 
     /**
-     * @return array<object>
-     */
-    public function all(): array
-    {
-        $req = $this->database->getConnection()->prepare($this->buildRequest());
-        $req->execute($this->parameters);
-        $results = [];
-        foreach ($req as $record) {
-            $reflection = new ReflectionClass($this->model);
-            $instance = $reflection->newInstance();
-
-            foreach ($record as $key => $value) {
-                $setter = ucwords($key, '_');
-                $setter = str_replace('_', '', $setter);
-                $setter = "set{$setter}";
-                $instance->{$setter}($value);
-            }
-
-            $results[] = $instance;
-        }
-        return $results;
-    }
-
-    /**
-     * @throws RecordNotFoundException
-     * @return object
-     */
-    public function find(): object
-    {
-        $req = $this->database->getConnection()->prepare($this->buildRequest());
-        $req->execute($this->parameters);
-        if (false === $record = $req->fetch(PDO::FETCH_ASSOC)) {
-            throw new RecordNotFoundException(\sprintf("Record not found in table `%s`", $this->table));
-        }
-
-        $reflection = new ReflectionClass($this->model);
-        $instance = $reflection->newInstance();
-        foreach ($record as $key => $value) {
-            $setter = ucwords($key, '_');
-            $setter = str_replace('_', '', $setter);
-            $setter = "set{$setter}";
-            $instance->{$setter}($value);
-        }
-        return $instance;
-    }
-
-    /**
-     * @throws NotFoundException
-     * @return object
-     */
-    public function findOrFail(): object
-    {
-        $req = $this->database->getConnection()->prepare($this->buildRequest());
-        $req->execute($this->parameters);
-        if (false === $record = $req->fetch(PDO::FETCH_ASSOC)) {
-            throw new NotFoundException;
-        }
-        
-        $reflection = new ReflectionClass($this->model);
-        $instance = $reflection->newInstance();
-        foreach ($record as $key => $value) {
-            $setter = ucwords($key, '_');
-            $setter = str_replace('_', '', $setter);
-            $setter = "set{$setter}";
-            $instance->{$setter}($value);
-        }
-        return $instance;
-    }
-
-    /**
      * @return string
      */
-    private function buildRequest(): string
+    public function buildRequest(): string
     {
         $request = [];
         $request[] = "SELECT";

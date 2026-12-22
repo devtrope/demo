@@ -4,15 +4,14 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use App\Model\User;
-use Ludens\Database\QueryBuilder;
+use App\Repository\UserRepository;
 use Ludens\Http\Request;
 use Ludens\Routing\Attribute\Route;
 use Ludens\Http\Response;
 
 class ProfileController
 {
-    public function __construct(private QueryBuilder $builder)
+    public function __construct(private UserRepository $userRepository)
     {}
 
     public function index(): Response
@@ -22,7 +21,7 @@ class ProfileController
 
     public function edit(int $userId = 1): Response
     {
-        $user = $this->builder->from(User::class)->where('id = :id')->setParameter('id', $userId)->findOrFail();
+        $user = $this->userRepository->findOrFail($userId);
         return Response::json(['name' => $user->getName()]);
     }
 
