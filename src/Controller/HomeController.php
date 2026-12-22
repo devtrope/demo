@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use App\Model\User;
 use App\Repository\UserRepository;
-use Ludens\Database\QueryBuilder;
 use Ludens\Routing\Attribute\DefaultController;
 use Ludens\Routing\Attribute\Route;
 use Ludens\Http\Response;
