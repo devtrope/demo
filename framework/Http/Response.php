@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Ludens\Http;
 
-use Exception;
 use Ludens\Http\Exception\ResponseAlreadySentException;
 
 final class Response

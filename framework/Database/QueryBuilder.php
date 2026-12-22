@@ -12,7 +12,7 @@ final class QueryBuilder
 {
     private string $columns;
     private string $table;
-    private string $where;
+    private ?string $where = null;
 
     public function __construct(private Database $database)
     {}
@@ -37,25 +37,39 @@ final class QueryBuilder
 
     public function all(): array
     {
-        $req = $this->database->getConnection()->query("SELECT {$this->columns} FROM {$this->table}");
+        $req = $this->database->getConnection()->query($this->buildRequest());
         return $req->fetchAll(PDO::FETCH_ASSOC);
     }
 
     public function find(): mixed
     {
-        $req = $this->database->getConnection()->query("SELECT {$this->columns} FROM {$this->table} WHERE {$this->where}");
-        if (false === $req->fetch(PDO::FETCH_ASSOC)) {
+        $req = $this->database->getConnection()->query($this->buildRequest());
+        if (false === $record = $req->fetch(PDO::FETCH_ASSOC)) {
             throw new RecordNotFoundException(\sprintf("Record not found in table `%s`", $this->table));
         }
-        return $req->fetch(PDO::FETCH_ASSOC);
+        return $record;
     }
 
     public function findOrFail(): mixed
     {
-        $req = $this->database->getConnection()->query("SELECT {$this->columns} FROM {$this->table} WHERE {$this->where}");
-        if (false === $req->fetch(PDO::FETCH_ASSOC)) {
+        $req = $this->database->getConnection()->query($this->buildRequest());
+        if (false === $record = $req->fetch(PDO::FETCH_ASSOC)) {
             throw new NotFoundException;
         }
-        return $req->fetch(PDO::FETCH_ASSOC);
+        return $record;
+    }
+
+    private function buildRequest(): string
+    {
+        $request = [];
+        $request[] = "SELECT";
+        $request[] = $this->columns;
+        $request[] = "FROM";
+        $request[] = $this->table;
+        if (null !== $this->where) {
+            $request[] = "WHERE";
+            $request[] = $this->where;
+        }
+        return implode(' ', $request);
     }
 }
