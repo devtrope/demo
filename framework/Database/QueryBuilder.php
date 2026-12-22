@@ -32,12 +32,6 @@ final class QueryBuilder
     public ?string $model = null;
 
     /**
-     * @param Database $database
-     */
-    public function __construct(private Database $database)
-    {}
-
-    /**
      * @param string $columns
      * @return QueryBuilder
      */
