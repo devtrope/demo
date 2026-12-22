@@ -113,18 +113,17 @@ final class Response
         }
 
         /**
-         * Some mistakes send the header block and then it's impossible to modify it,
-         * when there's a var_dump in the controllers an Exception is thrown so to avoid that,
-         * we return the reponse without modifying the headers
+         * There's some cases where the headers will be sent because the output is greater than what the outfput_buffering
+         * can store, for example with a var_dump of a huge array, so to avoid the warning from PHP we modify the headers
+         * only if they are not sent already
          */
-        if (headers_sent()) {
-            return $this;
+        if (false === headers_sent()) {
+            http_response_code($this->status);
+            foreach ($this->headers as $name => $value) {
+                header("{$name}: {$value}");
+            }
         }
 
-        http_response_code($this->status);
-        foreach ($this->headers as $name => $value) {
-            header("{$name}: {$value}");
-        }
         echo $this->body;
         $this->hasBeenSent = true;
         return $this;
