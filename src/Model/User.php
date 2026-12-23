@@ -27,6 +27,11 @@ final class User
     private bool $active = true;
 
     /**
+     * @var Role|null
+     */
+    private ?Role $role = null;
+
+    /**
      * @return int|null
      */
     public function getId(): ?int
@@ -56,6 +61,14 @@ final class User
     public function getActive(): bool
     {
         return $this->active;
+    }
+
+    /**
+     * @return Role|null
+     */
+    public function getRole(): ?Role
+    {
+        return $this->role;
     }
 
     /**
@@ -95,6 +108,16 @@ final class User
     public function setActive(bool $active): User
     {
         $this->active = $active;
+        return $this;
+    }
+
+    /**
+     * @param Role $role
+     * @return User
+     */
+    public function setRole(Role $role): User
+    {
+        $this->role = $role;
         return $this;
     }
 }

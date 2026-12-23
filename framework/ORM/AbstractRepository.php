@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace Ludens\ORM;
 
 use DateTimeImmutable;
+use Ludens\Container\Container;
+use Ludens\Core\Configuration;
 use Ludens\Database\Database;
 use Ludens\Database\Exception\DatabaseException;
 use Ludens\Database\Exception\RecordNotFoundException;
 use Ludens\Database\QueryBuilder;
 use PDO;
+use ReflectionClass;
 use ReflectionMethod;
 use ReflectionNamedType;
 
@@ -19,14 +22,21 @@ use ReflectionNamedType;
 abstract class AbstractRepository
 {
     /**
-     * @var array<string, ReflectionNamedType|null>
+     * @var array<string, ReflectionNamedType|null> $setterTypes
      */
     private array $setterTypes = [];
 
     /**
+     * @var array<int, T> $loaded
+     */
+    private array $loaded = [];
+
+    /**
+     * @param Container $container
+     * @param Configuration $configuration
      * @param Database $database
      */
-    public function __construct(private Database $database)
+    public function __construct(private Container $container, private Configuration $configuration, private Database $database)
     {}
 
     /**
@@ -56,6 +66,9 @@ abstract class AbstractRepository
      */
     public function find(int $primaryKey): ?object
     {
+        if (isset($this->loaded[$primaryKey])) {
+            return $this->loaded[$primaryKey];
+        }
         return $this->fetchOne($this->query()->where('id = :id')->setParameter('id', $primaryKey));
     }
 
@@ -104,6 +117,12 @@ abstract class AbstractRepository
         $instance = new ($this->model())();
 
         foreach ($record as $column => $value) {
+            /**
+             * Manage the case of a foreign key with "_id" at the end of the column name
+             */
+            if (str_ends_with($column, '_id')) {
+                $column = str_replace('_id', '', $column);
+            }
             $setter = 'set' . str_replace('_', '', ucwords($column, '_'));
             if (false === method_exists($instance, $setter)) {
                 throw new DatabaseException(\sprintf("%s has no %s() for column %s", $instance::class, $setter, $column));
@@ -167,6 +186,19 @@ abstract class AbstractRepository
         
         if (DateTimeImmutable::class === $type->getName()) {
             return new DateTimeImmutable((string) $value);
+        }
+
+        if (false === $type->isBuiltin()) {
+            /**
+             * @var class-string $model
+             */
+            $model = $type->getName();
+            $class = $this->configuration->get('orm.repository.namespace') . new ReflectionClass($model)->getShortName() . 'Repository';
+            /**
+             * @var AbstractRepository<T> $repository
+             */
+            $repository = $this->container->get($class);
+            return $repository->findOrFail((int) $value);
         }
 
         return $value;

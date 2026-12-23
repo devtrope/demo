@@ -50,9 +50,9 @@ final class QueryBuilder
         /**
          * We build the table name from the model class string
          */
-        $table = str_replace('App\\Model\\', '', $model);
-        $table = mb_strtolower($table);
-        $this->table = $table . 's';
+        $explode = explode('\\', $model);
+        $table = mb_strtolower($explode[\count($explode) - 1]);
+        $this->table = "{$table}s";
 
         $this->model = $model;
 
