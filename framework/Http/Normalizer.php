@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace Ludens\Http;
 
-use Exception;
+use Ludens\Http\Exception\SerializationException;
+use Ludens\ORM\Attribute\Hidden;
 use ReflectionClass;
 
 final class Normalizer
 {
     /**
      * @param mixed $value
-     * @throws Exception
+     * @throws SerializationException
      * @return mixed
      */
     public static function normalize(mixed $value): mixed
@@ -24,7 +25,7 @@ final class Normalizer
             return self::normalizeObject($value);
         }
         
-        throw new Exception(\sprintf('Cannot serialize a value of type %s', get_debug_type($value)));
+        throw new SerializationException(\sprintf('Cannot serialize a value of type %s', get_debug_type($value)));
     }
 
     /**
@@ -38,6 +39,9 @@ final class Normalizer
         $properties = $class->getProperties();
         foreach ($properties as $property) {
             if ($property->isInitialized($object)) {
+                if (false === empty($property->getAttributes(Hidden::class))) {
+                    continue;
+                }
                 $result[$property->getName()] = self::normalize($property->getValue($object));
             }
         }

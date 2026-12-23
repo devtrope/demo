@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Model;
 
 use Ludens\ORM\Attribute\Entity;
+use Ludens\ORM\Attribute\Hidden;
 
 #[Entity]
 final class User
@@ -30,9 +31,15 @@ final class User
     private bool $active = true;
 
     /**
-     * @var Role|null
+     * @var Role|null $role
      */
     private ?Role $role = null;
+
+    /**
+     * @var string|null $password
+     */
+    #[Hidden]
+    private ?string $password = null;
 
     /**
      * @return int|null
@@ -72,6 +79,14 @@ final class User
     public function getRole(): ?Role
     {
         return $this->role;
+    }
+
+    /**
+     * @return string|null
+     */
+    public function getPassword(): ?string
+    {
+        return $this->password;
     }
 
     /**
@@ -121,6 +136,16 @@ final class User
     public function setRole(Role $role): User
     {
         $this->role = $role;
+        return $this;
+    }
+
+    /**
+     * @param string $password
+     * @return User
+     */
+    public function setPassword(string $password): User
+    {
+        $this->password = $password;
         return $this;
     }
 }
