@@ -149,6 +149,16 @@ abstract class AbstractRepository
      */
     private function update(object $entity, array $values): void
     {
+        $columns = [];
+        foreach (array_keys($values) as $column) {
+            $columns[] = "`{$column}` = :{$column}";
+        }
 
+        $values['primary_key'] = $this->entityMapper->primaryKeyOf($entity);
+
+        $sql = \sprintf("UPDATE %s SET %s WHERE %s", $this->query()->table, implode(', ', $columns), 'id = :primary_key');
+
+        $connection = $this->database->getConnection();
+        $connection->prepare($sql)->execute($values);
     }
 }
