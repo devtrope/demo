@@ -1,0 +1,57 @@
+{% extends 'layout.html.twig' %}
+
+{% block title %}Abonnements{% endblock %}
+
+{% block content %}
+    <div class="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-white">Abonnements</h1>
+            <p class="mt-1 text-sm text-slate-400">Accédez à l'intégralité du catalogue avec une formule.</p>
+        </div>
+
+        {% if abonnement %}
+            <section class="mb-10 rounded-2xl border border-brand-500/40 bg-gradient-to-br from-brand-600/20 to-slate-900/60 p-6">
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-brand-300">Votre abonnement en cours</p>
+                        <h2 class="mt-1 text-2xl font-bold text-white">{{ abonnement.formule_nom }}</h2>
+                        <p class="mt-2 text-sm text-slate-300">
+                            {% if abonnement.est_essai %}
+                                Période d'essai — se termine le
+                                <strong class="text-white">{{ abonnement.date_fin_essai|date('d/m/Y') }}</strong>
+                            {% else %}
+                                Valable jusqu'au
+                                <strong class="text-white">{{ abonnement.date_fin|date('d/m/Y') }}</strong>
+                            {% endif %}
+                        </p>
+                    </div>
+                    <form method="post" action="/abonnement/resilier" onsubmit="return confirm('Confirmez-vous la résiliation de votre abonnement ?');">
+                        <input type="hidden" name="_token" value="{{ csrfToken }}">
+                        <button type="submit" class="rounded-xl border border-rose-500/40 px-4 py-2 text-sm font-semibold text-rose-300 transition hover:bg-rose-500/10">Résilier</button>
+                    </form>
+                </div>
+            </section>
+        {% endif %}
+
+        <div class="grid gap-6 md:grid-cols-2">
+            {% for formule in formules %}
+                <article class="flex flex-col rounded-2xl border border-slate-800 bg-slate-900/60 p-6">
+                    <h2 class="text-xl font-bold text-white">{{ formule.nom }}</h2>
+                    <p class="mt-2 flex-1 text-sm text-slate-400">{{ formule.description }}</p>
+                    <p class="mt-4 text-3xl font-extrabold text-white">{{ formule.prix }} €<span class="text-sm font-normal text-slate-500"> / {{ formule.dureeJours }} jours</span></p>
+                    <div class="mt-6 flex flex-col gap-2">
+                        {% if formule.essaiJours > 0 %}
+                            <form method="post" action="/abonnement/{{ formule.id }}/essai">
+                                <input type="hidden" name="_token" value="{{ csrfToken }}">
+                                <button type="submit" class="w-full rounded-xl border border-emerald-500/50 px-4 py-2.5 font-semibold text-emerald-300 transition hover:bg-emerald-500/10">
+                                    Essai gratuit de {{ formule.essaiJours }} jours
+                                </button>
+                            </form>
+                        {% endif %}
+                        <a href="/abonnement/{{ formule.id }}/payer" class="rounded-xl bg-brand-600 px-4 py-2.5 text-center font-semibold text-white transition hover:bg-brand-500">Souscrire — {{ formule.prix }} €</a>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    </div>
+{% endblock %}

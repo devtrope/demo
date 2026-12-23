@@ -1,0 +1,32 @@
+{% extends 'layout.html.twig' %}
+
+{% block title %}Conditions Générales d'Utilisation{% endblock %}
+
+{% block content %}
+    <article class="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
+        <h1 class="text-3xl font-bold text-white">Conditions Générales d'Utilisation</h1>
+        <p class="mt-2 text-sm text-slate-500">Dernière mise à jour : {{ 'now'|date('d/m/Y') }}</p>
+        <div class="mt-8 space-y-6 text-slate-300">
+            <section>
+                <h2 class="mb-2 text-xl font-semibold text-white">1. Objet</h2>
+                <p>Les présentes conditions régissent l'utilisation de la plateforme DON'T ATUNE, médiathèque en ligne permettant l'accès à des contenus vidéo.</p>
+            </section>
+            <section>
+                <h2 class="mb-2 text-xl font-semibold text-white">2. Compte utilisateur</h2>
+                <p>L'inscription nécessite la fournie d'informations exactes. L'utilisateur est responsable de la confidentialité de ses identifiants et de l'activité réalisée depuis son compte.</p>
+            </section>
+            <section>
+                <h2 class="mb-2 text-xl font-semibold text-white">3. Contenus</h2>
+                <p>Les contenus sont mis à disposition pour un usage personnel et non commercial. Toute reproduction ou rediffusion sans autorisation est interdite.</p>
+            </section>
+            <section>
+                <h2 class="mb-2 text-xl font-semibold text-white">4. Données personnelles</h2>
+                <p>Les données collectées (identité, adresse mail, historiques d'achat et de paiement) sont utilisées uniquement pour le fonctionnement de la plateforme. Aucune donnée bancaire n'est stockée.</p>
+            </section>
+            <section>
+                <h2 class="mb-2 text-xl font-semibold text-white">5. Résiliation</h2>
+                <p>L'utilisateur peut résilier son abonnement à tout moment depuis la page Abonnements ou supprimer son compte depuis son profil.</p>
+            </section>
+        </div>
+    </article>
+{% endblock %}

@@ -3,7 +3,8 @@
 return [
 
     'middleware' => [
-        // Register your own global middleware here
+        App\Middleware\SessionMiddleware::class,
+        App\Middleware\CsrfMiddleware::class,
     ],
-    
+
 ];

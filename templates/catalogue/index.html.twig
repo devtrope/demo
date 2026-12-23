@@ -1,0 +1,72 @@
+{% extends 'layout.html.twig' %}
+
+{% block title %}Catalogue{% endblock %}
+
+{% block content %}
+    <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-white">Catalogue</h1>
+            <p class="mt-1 text-sm text-slate-400">Filtrez les contenus et trouvez votre prochain coup de cœur.</p>
+        </div>
+
+        <form method="get" action="/catalogue" class="mb-8 rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
+            <div class="grid gap-4 md:grid-cols-4">
+                <div class="md:col-span-2">
+                    <label for="q" class="mb-1.5 block text-sm font-medium text-slate-300">Recherche</label>
+                    <input type="search" id="q" name="q" value="{{ filters.q }}" placeholder="Titre, description…"
+                           class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-white placeholder-slate-500 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30">
+                </div>
+                <div>
+                    <label for="type" class="mb-1.5 block text-sm font-medium text-slate-300">Type</label>
+                    <select id="type" name="type"
+                            class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-white outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30">
+                        {% for value, label in {tous: 'Tous les contenus', gratuites: 'Gratuits', payantes: 'Payants', achetees: 'Mes achats'} %}
+                            <option value="{{ value }}" {% if filters.type == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label for="tri" class="mb-1.5 block text-sm font-medium text-slate-300">Trier par</label>
+                    <select id="tri" name="tri"
+                            class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-white outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30">
+                        {% for value, label in {recent: 'Plus récentes', prix_asc: 'Prix croissant', prix_desc: 'Prix décroissant', note: 'Mieux notées'} %}
+                            <option value="{{ value }}" {% if filters.tri == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <fieldset class="mt-4">
+                <legend class="mb-2 text-sm font-medium text-slate-300">Thématiques</legend>
+                <div class="flex flex-wrap gap-2">
+                    {% for theme in themes %}
+                        <label class="cursor-pointer">
+                            <input type="checkbox" name="themes[]" value="{{ theme.id }}" class="peer sr-only" {% if theme.id in filters.themes %}checked{% endif %}>
+                            <span class="inline-flex items-center gap-2 rounded-full border border-slate-700 px-3 py-1.5 text-sm text-slate-400 transition peer-checked:border-brand-500 peer-checked:bg-brand-600 peer-checked:text-white">
+                                <span class="h-2 w-2 rounded-full" style="background-color: {{ theme.couleur }}"></span>
+                                {{ theme.nom }}
+                            </span>
+                        </label>
+                    {% endfor %}
+                </div>
+            </fieldset>
+            <div class="mt-5 flex gap-3">
+                <button type="submit" class="rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-500">Appliquer les filtres</button>
+                <a href="/catalogue" class="rounded-xl border border-slate-700 px-5 py-2.5 text-sm font-semibold text-slate-300 transition hover:border-slate-500 hover:text-white">Réinitialiser</a>
+            </div>
+        </form>
+
+        <p class="mb-4 text-sm text-slate-400">{{ videos|length }} vidéo(s) trouvée(s)</p>
+        {% if videos is empty %}
+            <div class="rounded-2xl border border-dashed border-slate-700 py-16 text-center">
+                <p class="text-lg font-semibold text-slate-300">Aucune vidéo ne correspond à votre recherche.</p>
+                <p class="mt-1 text-sm text-slate-500">Essayez d'élargir vos filtres.</p>
+            </div>
+        {% else %}
+            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {% for video in videos %}
+                    {% include 'partials/video_card.html.twig' with {video: video} %}
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}
