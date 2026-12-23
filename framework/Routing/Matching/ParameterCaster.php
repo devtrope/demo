@@ -4,11 +4,17 @@ declare(strict_types=1);
 
 namespace Ludens\Routing\Matching;
 
+use Ludens\Database\Exception\RecordNotFoundException;
 use Ludens\Http\Exception\NotFoundException;
+use Ludens\ORM\EntityInspector;
+use Ludens\ORM\RepositoryResolver;
 use Ludens\Routing\Exception\RoutingException;
 
 final class ParameterCaster
 {
+    public function __construct(private RepositoryResolver $repositoryResolver)
+    {}
+
     /**
      * @param string $value
      * @param string $type
@@ -16,7 +22,7 @@ final class ParameterCaster
      * @throws RoutingException
      * @return mixed
      */
-    public static function castValue(string $value, string $type): mixed
+    public function castValue(string $value, string $type): mixed
     {
         if ('string' === $type) {
             return $value;
@@ -37,6 +43,18 @@ final class ParameterCaster
             return $bool;
         }
 
-        throw new RoutingException(\sprintf("Unsupported type %s", $type));
+        /**
+         * If the type doesn't match any of the PHP types, it's considered as an Entity passed through the method,
+         * but if it's not, we throw an Exception
+         */
+        if (false === EntityInspector::isEntity($type)) {
+            throw new RoutingException(\sprintf("Unsupported route parameter type %s", $type));
+        }
+
+        try {
+            return $this->repositoryResolver->for($type)->findOrFail((int) $value);
+        } catch (RecordNotFoundException) {
+            throw new NotFoundException;
+        }
     }
 }

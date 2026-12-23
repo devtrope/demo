@@ -20,8 +20,9 @@ final class Dispatcher
      * @param RouteMatcher $matcher
      * @param Container $container
      * @param Pipeline $pipeline
+     * @param ParameterCaster $parameterCaster
      */
-    public function __construct(private RouteMatcher $matcher, private Container $container, private Pipeline $pipeline)
+    public function __construct(private RouteMatcher $matcher, private Container $container, private Pipeline $pipeline, private ParameterCaster $parameterCaster)
     {}
 
     /**
@@ -75,7 +76,7 @@ final class Dispatcher
                 continue;
             }
 
-            $arguments[$name] = ParameterCaster::castValue($match->values[$name]['value'], $match->values[$name]['type']);
+            $arguments[$name] = $this->parameterCaster->castValue($match->values[$name]['value'], $match->values[$name]['type']);
         }
         return $arguments;
     }

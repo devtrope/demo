@@ -3,7 +3,7 @@
 {% block title %}Welcome{% endblock %}
 
 {% block content %}
-    <h1>Here is the welcome page</h1>
+    <h1>{{ title }}</h1>
     <p>And here is the list of all the users:</p>
     <ul>
         {% for user in users %}

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Repository\UserRepository;
+use App\Service\HelloWorldService;
 use Ludens\Routing\Attribute\DefaultController;
 use Ludens\Routing\Attribute\Route;
 use Ludens\Http\Response;
@@ -12,9 +13,9 @@ use Ludens\Http\Response;
 #[DefaultController]
 class HomeController
 {
-    public function index(UserRepository $userRepository): Response
+    public function index(UserRepository $userRepository, HelloWorldService $helloWorldService): Response
     {
-        return Response::view('index', ['users' => $userRepository->active()]);
+        return Response::view('index', ['title' => $helloWorldService->sayHelloWorld(), 'users' => $userRepository->active()]);
     }
 
     #[Route('GET', '/about-us')]

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use App\Repository\UserRepository;
+use App\Model\User;
 use Ludens\Http\Request;
 use Ludens\Routing\Attribute\Route;
 use Ludens\Http\Response;
@@ -16,9 +16,8 @@ class ProfileController
         return Response::text('This is the profile page');
     }
 
-    public function edit(UserRepository $userRepository, int $userId = 1): Response
+    public function edit(User $user): Response
     {
-        $user = $userRepository->findOrFail($userId);
         return Response::json(['name' => $user->getName()]);
     }
 
