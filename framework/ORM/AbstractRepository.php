@@ -4,14 +4,10 @@ declare(strict_types=1);
 
 namespace Ludens\ORM;
 
-use DateTimeImmutable;
 use Ludens\Database\Database;
-use Ludens\Database\Exception\DatabaseException;
 use Ludens\Database\Exception\RecordNotFoundException;
 use Ludens\Database\QueryBuilder;
 use PDO;
-use ReflectionMethod;
-use ReflectionNamedType;
 
 /**
  * @template T of object
@@ -19,20 +15,15 @@ use ReflectionNamedType;
 abstract class AbstractRepository
 {
     /**
-     * @var array<string, ReflectionNamedType|null> $setterTypes
-     */
-    private array $setterTypes = [];
-
-    /**
      * @var array<int, T|null> $loaded
      */
     private array $loaded = [];
 
     /**
-     * @param RepositoryResolver $repositoryResolver
+     * @param EntityMapper $entityMapper
      * @param Database $database
      */
-    public function __construct(private RepositoryResolver $repositoryResolver, private Database $database)
+    public function __construct(private EntityMapper $entityMapper, private Database $database)
     {}
 
     /**
@@ -62,7 +53,7 @@ abstract class AbstractRepository
      */
     public function find(int $primaryKey): ?object
     {
-        if (false === isset($this->loaded[$primaryKey])) {
+        if (false === \array_key_exists($primaryKey, $this->loaded)) {
             $this->loaded[$primaryKey] = $this->fetchOne($this->query()->where('id = :id')->setParameter('id', $primaryKey));
         }
         return $this->loaded[$primaryKey];
@@ -89,7 +80,7 @@ abstract class AbstractRepository
 
         $results = [];
         foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $record) {
-            $results[] = $this->hydrate($record);
+            $results[] = $this->entityMapper->hydrate($record, $this->model());
         }
         return $results;
     }
@@ -104,92 +95,60 @@ abstract class AbstractRepository
     }
 
     /**
-     * @param array<string, mixed> $record
-     * @throws DatabaseException
-     * @return T
+     * @param T $entity
+     * @return void
      */
-    private function hydrate(array $record): object
+    public function save(object $entity): void
     {
-        $instance = new ($this->model())();
+        $values = $this->entityMapper->extract($entity);
 
-        foreach ($record as $column => $value) {
-            /**
-             * Manage the case of a foreign key with "_id" at the end of the column name
-             */
-            if (str_ends_with($column, '_id')) {
-                $column = str_replace('_id', '', $column);
-            }
-            $setter = 'set' . str_replace('_', '', ucwords($column, '_'));
-            if (false === method_exists($instance, $setter)) {
-                throw new DatabaseException(\sprintf("%s has no %s() for column %s", $instance::class, $setter, $column));
-            }
-            $instance->{$setter}($this->convert($value, $this->setterType($instance, $setter)));
+        if (null === $this->entityMapper->primaryKeyOf($entity)) {
+            $this->insert($entity, $values);
+            return;
         }
-        return $instance;
+
+        $this->update($entity, $values);
     }
 
     /**
-     * Retrieve the type that the setter is waiting for and keep it in
-     * a cache to avoid creating a ReflectionMethod for each row
-     *
-     * @param T $instance
-     * @param string $setter
-     * @return ReflectionNamedType|null
+     * @param T $entity
+     * @param array<float|int|string|null> $values
+     * @return void
      */
-    private function setterType(object $instance, string $setter): ?ReflectionNamedType
-    {
-        if (false === \array_key_exists($setter, $this->setterTypes)) {
-            $instanceToString = $instance::class;
-            $type = ReflectionMethod::createFromMethodName("{$instanceToString}::{$setter}")->getParameters()[0]->getType();
-            $this->setterTypes[$setter] = $type instanceof ReflectionNamedType ? $type : null;
-        }
-        return $this->setterTypes[$setter];
-    }
-
-    /**
-     * Convert the value received from the database to the value that the setter
-     * is waiting for
-     *
-     * @param mixed $value
-     * @param ReflectionNamedType|null $type
-     * @return mixed
-     */
-    private function convert(mixed $value, ?ReflectionNamedType $type): mixed
+    private function insert(object $entity, array $values): void
     {
         /**
-         * The scalar validation is to avoid PHPStan errors on value being cast from mixed to anything
-         * else
+         * The database generated the id so it must not be part of the INSERT
          */
-        if (null === $value || null === $type || false === \is_scalar($value)) {
-            return $value;
-        }
-        
-        if ('bool' === $type->getName()) {
-            return (bool) $value;
-        }
-        
-        if ('int' === $type->getName()) {
-            return (int) $value;
-        }
-        
-        if ('float' === $type->getName()) {
-            return (float) $value;
-        }
-        
-        if ('string' === $type->getName()) {
-            return (string) $value;
-        }
-        
-        if (DateTimeImmutable::class === $type->getName()) {
-            return new DateTimeImmutable((string) $value);
+        unset($values['id']);
+
+        $columns = [];
+        foreach (array_keys($values) as $column) {
+            $columns[] = "`{$column}`";
         }
 
-        if (false === $type->isBuiltin()) {
-            if (EntityInspector::isEntity($type->getName())) {
-                return $this->repositoryResolver->for($type->getName())->findOrFail((int) $value);
-            }
+        $placeholders = [];
+        foreach (array_keys($values) as $placeholder) {
+            $placeholders[] = ":{$placeholder}";
         }
 
-        return $value;
+        $sql = \sprintf("INSERT INTO %s (%s) VALUES (%s)", $this->query()->table, implode(', ', $columns), implode(', ', $placeholders));
+        
+        $connection = $this->database->getConnection();
+        $connection->prepare($sql)->execute($values);
+
+        $id = (int) $connection->lastInsertId();
+        $this->entityMapper->assignPrimaryKey($entity, $id);
+        $this->loaded[$id] = $entity;
+    }
+
+    /**
+     * @param T $entity
+     * @param array<float|int|string|null> $values
+     * @return void
+     */
+    private function update(object $entity, array $values): void
+    {
+
     }
 }

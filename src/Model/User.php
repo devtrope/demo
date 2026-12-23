@@ -140,10 +140,10 @@ final class User
     }
 
     /**
-     * @param string $password
+     * @param string|null $password
      * @return User
      */
-    public function setPassword(string $password): User
+    public function setPassword(?string $password): User
     {
         $this->password = $password;
         return $this;
