@@ -35,9 +35,7 @@ final class Normalizer
     private static function normalizeObject(object $object): object
     {
         $result = [];
-        $class = new ReflectionClass($object::class);
-        $properties = $class->getProperties();
-        foreach ($properties as $property) {
+        foreach (new ReflectionClass($object::class)->getProperties() as $property) {
             if ($property->isInitialized($object)) {
                 if (false === empty($property->getAttributes(Hidden::class))) {
                     continue;
