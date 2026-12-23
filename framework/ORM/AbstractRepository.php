@@ -12,7 +12,6 @@ use Ludens\Database\QueryBuilder;
 use PDO;
 use ReflectionMethod;
 use ReflectionNamedType;
-use ReflectionParameter;
 
 /**
  * @template T of object
