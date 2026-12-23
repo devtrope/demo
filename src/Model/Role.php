@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace App\Model;
 
+use App\Repository\RoleRepository;
 use Ludens\ORM\Attribute\Entity;
 
-#[Entity]
+#[Entity(repository: RoleRepository::class)]
 final class Role
 {
     /**

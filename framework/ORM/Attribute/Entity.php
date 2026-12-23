@@ -7,4 +7,8 @@ namespace Ludens\ORM\Attribute;
 use Attribute;
 
 #[Attribute(Attribute::TARGET_CLASS)]
-final class Entity {}
+final class Entity
+{
+    public function __construct(public readonly ?string $repository = null)
+    {}
+}
