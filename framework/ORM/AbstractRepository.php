@@ -27,7 +27,7 @@ abstract class AbstractRepository
     private array $setterTypes = [];
 
     /**
-     * @var array<int, T> $loaded
+     * @var array<int, T|null> $loaded
      */
     private array $loaded = [];
 
@@ -66,10 +66,10 @@ abstract class AbstractRepository
      */
     public function find(int $primaryKey): ?object
     {
-        if (isset($this->loaded[$primaryKey])) {
-            return $this->loaded[$primaryKey];
+        if (false === isset($this->loaded[$primaryKey])) {
+            $this->loaded[$primaryKey] = $this->fetchOne($this->query()->where('id = :id')->setParameter('id', $primaryKey));
         }
-        return $this->fetchOne($this->query()->where('id = :id')->setParameter('id', $primaryKey));
+        return $this->loaded[$primaryKey];
     }
 
     /**
