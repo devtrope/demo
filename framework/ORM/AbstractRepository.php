@@ -9,7 +9,9 @@ use Ludens\Database\Database;
 use Ludens\Database\Exception\DatabaseException;
 use Ludens\Database\Exception\RecordNotFoundException;
 use Ludens\Database\QueryBuilder;
+use Ludens\ORM\Attribute\Entity;
 use PDO;
+use ReflectionClass;
 use ReflectionMethod;
 use ReflectionNamedType;
 
@@ -189,9 +191,24 @@ abstract class AbstractRepository
              * @var class-string $model
              */
             $model = $type->getName();
-            return $this->repositoryResolver->for($model)->findOrFail((int) $value);
+            
+            if ($this->isEntity($model)) {
+                return $this->repositoryResolver->for($model)->findOrFail((int) $value);
+            }
         }
 
         return $value;
+    }
+
+    /**
+     * Check if a class is an entity or not because we want to resolve the repository only for
+     * the models and not other built in classes from PHP
+     *
+     * @param class-string $class
+     * @return bool
+     */
+    private function isEntity(string $class): bool
+    {
+        return [] !== new ReflectionClass($class)->getAttributes(Entity::class);
     }
 }

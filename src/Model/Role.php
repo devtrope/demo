@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Model;
 
+use Ludens\ORM\Attribute\Entity;
+
+#[Entity]
 final class Role
 {
     /**
