@@ -9,6 +9,7 @@ use Ludens\Http\Exception\NotFoundException;
 use Ludens\Http\Middleware\Pipeline;
 use Ludens\Http\Request;
 use Ludens\Http\Response;
+use Ludens\Routing\ParameterKind;
 use Ludens\Routing\RouteCollection;
 use ReflectionMethod;
 use ReflectionNamedType;
@@ -54,11 +55,15 @@ final class Dispatcher
             $name = $parameter->getName();
             $type = $parameter->getType();
 
-            /**
-             * Inject automatically the Request object if it's needed in the method parameters
-             */
-            if ($type instanceof ReflectionNamedType && Request::class === $type->getName()) {
-                $arguments[$name] = $request;
+            if (ParameterKind::isInjected($parameter)) {
+                /**
+                 * @var ReflectionNamedType $type
+                 */
+                $argument = $request;
+                if (Request::class !== $type->getName()) {
+                    $argument = $this->container->get($type->getName());
+                }
+                $arguments[$name] = $argument;
                 continue;
             }
 

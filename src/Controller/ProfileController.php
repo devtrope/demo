@@ -11,17 +11,14 @@ use Ludens\Http\Response;
 
 class ProfileController
 {
-    public function __construct(private UserRepository $userRepository)
-    {}
-
     public function index(): Response
     {
         return Response::text('This is the profile page');
     }
 
-    public function edit(int $userId = 1): Response
+    public function edit(UserRepository $userRepository, int $userId = 1): Response
     {
-        $user = $this->userRepository->findOrFail($userId);
+        $user = $userRepository->findOrFail($userId);
         return Response::json(['name' => $user->getName()]);
     }
 

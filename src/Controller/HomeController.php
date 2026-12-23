@@ -12,12 +12,9 @@ use Ludens\Http\Response;
 #[DefaultController]
 class HomeController
 {
-    public function __construct(private UserRepository $userRepository)
-    {}
-
-    public function index(): Response
+    public function index(UserRepository $userRepository): Response
     {
-        return Response::view('index', ['users' => $this->userRepository->all()]);
+        return Response::view('index', ['users' => $userRepository->all()]);
     }
 
     #[Route('GET', '/about-us')]

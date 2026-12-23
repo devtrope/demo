@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Ludens\Routing\Registration;
 
 use Ludens\Core\Configuration;
-use Ludens\Http\Request;
+use Ludens\Routing\ParameterKind;
 use ReflectionMethod;
 use ReflectionNamedType;
 
@@ -42,14 +42,11 @@ final class PathBuilder
 
         $required = $optional = [];
         foreach ($method->getParameters() as $parameter) {
-            /**
-             * We want to avoid adding injected parameters to the path so we
-             * add a verification to ignore them
-             */
-            $type = $parameter->getType();
-            if ($type instanceof ReflectionNamedType && false === $type->isBuiltin() && is_a($type->getName(), Request::class, true)) {
+            if (ParameterKind::isInjected($parameter)) {
                 continue;
             }
+
+            $type = $parameter->getType();
 
             /**
              * If a parameter is nullable, we want to avoid having the '?' in the path,

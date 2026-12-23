@@ -12,6 +12,9 @@ use Ludens\ORM\AbstractRepository;
  */
 final class UserRepository extends AbstractRepository
 {
+    /**
+     * @return class-string<User>
+     */
     protected function model(): string
     {
         return User::class;
