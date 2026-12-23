@@ -7,27 +7,27 @@ namespace App\Model;
 use Ludens\ORM\Attribute\Entity;
 
 #[Entity]
-final class Theme
+final class Topic
 {
     private ?int $id = null;
 
-    private ?string $nom = null;
+    private ?string $name = null;
 
-    private ?string $couleur = null;
+    private ?string $color = null;
 
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    public function getNom(): ?string
+    public function getName(): ?string
     {
-        return $this->nom;
+        return $this->name;
     }
 
-    public function getCouleur(): ?string
+    public function getColor(): ?string
     {
-        return $this->couleur;
+        return $this->color;
     }
 
     public function setId(int $id): self
@@ -36,15 +36,15 @@ final class Theme
         return $this;
     }
 
-    public function setNom(string $nom): self
+    public function setName(string $name): self
     {
-        $this->nom = $nom;
+        $this->name = $name;
         return $this;
     }
 
-    public function setCouleur(string $couleur): self
+    public function setColor(string $color): self
     {
-        $this->couleur = $couleur;
+        $this->color = $color;
         return $this;
     }
 }

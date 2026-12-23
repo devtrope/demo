@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Middleware\AuthMiddleware;
-use App\Repository\AchatRepository;
-use App\Repository\AbonnementRepository;
-use App\Repository\CommentaireRepository;
-use App\Repository\PaiementRepository;
-use App\Repository\UtilisateurRepository;
+use App\Repository\CommentRepository;
+use App\Repository\PaymentRepository;
+use App\Repository\PurchaseRepository;
+use App\Repository\SubscriptionRepository;
+use App\Repository\UserRepository;
 use App\Service\AuthService;
 use App\Service\AvatarUploader;
 use App\Service\CsrfService;
@@ -27,11 +27,11 @@ final class ProfilController extends BaseController
         AuthService $auth,
         FlashService $flash,
         CsrfService $csrf,
-        private UtilisateurRepository $users,
-        private AbonnementRepository $abonnements,
-        private AchatRepository $achats,
-        private CommentaireRepository $commentaires,
-        private PaiementRepository $paiements,
+        private UserRepository $users,
+        private SubscriptionRepository $abonnements,
+        private PurchaseRepository $achats,
+        private CommentRepository $commentaires,
+        private PaymentRepository $paiements,
         private AvatarUploader $avatars,
     ) {
         parent::__construct($auth, $flash, $csrf);

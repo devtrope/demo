@@ -12,33 +12,33 @@ final class Video
 {
     private ?int $id = null;
 
-    private ?string $titre = null;
+    private ?string $title = null;
 
     private ?string $description = null;
 
-    private ?Theme $theme = null;
+    private ?Topic $topic = null;
 
     /**
      * Renseignée par la base de données à l'ajout de la vidéo
      */
-    private DateTimeImmutable $dateAjout;
+    private DateTimeImmutable $createdAt;
 
-    private ?bool $gratuite = null;
+    private ?bool $free = null;
 
-    private ?string $lien = null;
+    private ?string $link = null;
 
-    private ?string $miniature = null;
+    private ?string $thumbnail = null;
 
-    private ?int $prix = null;
+    private ?int $price = null;
 
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    public function getTitre(): ?string
+    public function getTitle(): ?string
     {
-        return $this->titre;
+        return $this->title;
     }
 
     public function getDescription(): ?string
@@ -46,34 +46,34 @@ final class Video
         return $this->description;
     }
 
-    public function getTheme(): ?Theme
+    public function getTopic(): ?Topic
     {
-        return $this->theme;
+        return $this->topic;
     }
 
-    public function getDateAjout(): ?DateTimeImmutable
+    public function getCreatedAt(): ?DateTimeImmutable
     {
-        return $this->dateAjout ?? null;
+        return $this->createdAt ?? null;
     }
 
-    public function getGratuite(): ?bool
+    public function getFree(): ?bool
     {
-        return $this->gratuite;
+        return $this->free;
     }
 
-    public function getLien(): ?string
+    public function getLink(): ?string
     {
-        return $this->lien;
+        return $this->link;
     }
 
-    public function getMiniature(): ?string
+    public function getThumbnail(): ?string
     {
-        return $this->miniature;
+        return $this->thumbnail;
     }
 
-    public function getPrix(): ?int
+    public function getPrice(): ?int
     {
-        return $this->prix;
+        return $this->price;
     }
 
     public function setId(int $id): self
@@ -82,9 +82,9 @@ final class Video
         return $this;
     }
 
-    public function setTitre(string $titre): self
+    public function setTitle(string $title): self
     {
-        $this->titre = $titre;
+        $this->title = $title;
         return $this;
     }
 
@@ -94,39 +94,39 @@ final class Video
         return $this;
     }
 
-    public function setTheme(Theme $theme): self
+    public function setTopic(Topic $topic): self
     {
-        $this->theme = $theme;
+        $this->topic = $topic;
         return $this;
     }
 
-    public function setDateAjout(DateTimeImmutable $dateAjout): self
+    public function setCreatedAt(DateTimeImmutable $createdAt): self
     {
-        $this->dateAjout = $dateAjout;
+        $this->createdAt = $createdAt;
         return $this;
     }
 
-    public function setGratuite(bool $gratuite): self
+    public function setFree(bool $free): self
     {
-        $this->gratuite = $gratuite;
+        $this->free = $free;
         return $this;
     }
 
-    public function setLien(string $lien): self
+    public function setLink(string $link): self
     {
-        $this->lien = $lien;
+        $this->link = $link;
         return $this;
     }
 
-    public function setMiniature(string $miniature): self
+    public function setThumbnail(string $thumbnail): self
     {
-        $this->miniature = $miniature;
+        $this->thumbnail = $thumbnail;
         return $this;
     }
 
-    public function setPrix(int $prix): self
+    public function setPrice(int $price): self
     {
-        $this->prix = $prix;
+        $this->price = $price;
         return $this;
     }
 }

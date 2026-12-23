@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service;
 
-use App\Model\Utilisateur;
+use App\Model\User;
 use InvalidArgumentException;
 
 final class AvatarUploader
@@ -22,7 +22,7 @@ final class AvatarUploader
      * @param array<string, mixed> $file entrée $_FILES
      * @return string chemin relatif du fichier publié
      */
-    public function upload(array $file, Utilisateur $user): string
+    public function upload(array $file, User $user): string
     {
         $tmpName = $file['tmp_name'] ?? null;
         if (!is_string($tmpName) || !is_uploaded_file($tmpName)) {

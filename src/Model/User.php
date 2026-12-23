@@ -9,20 +9,20 @@ use Ludens\ORM\Attribute\Entity;
 use Ludens\ORM\Attribute\Hidden;
 
 #[Entity]
-final class Utilisateur
+final class User
 {
     private ?int $id = null;
 
-    private ?string $nom = null;
+    private ?string $name = null;
 
-    private ?string $prenom = null;
+    private ?string $firstName = null;
 
-    private ?string $pseudo = null;
+    private ?string $username = null;
 
     /**
      * Renseignée par la base de données à la création du compte
      */
-    private DateTimeImmutable $dateCreation;
+    private DateTimeImmutable $createdAt;
 
     private ?string $mail = null;
 
@@ -44,24 +44,24 @@ final class Utilisateur
         return $this->id;
     }
 
-    public function getNom(): ?string
+    public function getName(): ?string
     {
-        return $this->nom;
+        return $this->name;
     }
 
-    public function getPrenom(): ?string
+    public function getFirstName(): ?string
     {
-        return $this->prenom;
+        return $this->firstName;
     }
 
-    public function getPseudo(): ?string
+    public function getUsername(): ?string
     {
-        return $this->pseudo;
+        return $this->username;
     }
 
-    public function getDateCreation(): ?DateTimeImmutable
+    public function getCreatedAt(): ?DateTimeImmutable
     {
-        return $this->dateCreation ?? null;
+        return $this->createdAt ?? null;
     }
 
     public function getMail(): ?string
@@ -105,27 +105,27 @@ final class Utilisateur
         return $this;
     }
 
-    public function setNom(string $nom): self
+    public function setName(string $name): self
     {
-        $this->nom = $nom;
+        $this->name = $name;
         return $this;
     }
 
-    public function setPrenom(string $prenom): self
+    public function setFirstName(string $firstName): self
     {
-        $this->prenom = $prenom;
+        $this->firstName = $firstName;
         return $this;
     }
 
-    public function setPseudo(string $pseudo): self
+    public function setUsername(string $username): self
     {
-        $this->pseudo = $pseudo;
+        $this->username = $username;
         return $this;
     }
 
-    public function setDateCreation(DateTimeImmutable $dateCreation): self
+    public function setCreatedAt(DateTimeImmutable $createdAt): self
     {
-        $this->dateCreation = $dateCreation;
+        $this->createdAt = $createdAt;
         return $this;
     }
 

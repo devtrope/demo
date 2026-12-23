@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Middleware\AuthMiddleware;
-use App\Model\Commentaire;
-use App\Model\Utilisateur;
+use App\Model\Comment;
+use App\Model\User;
 use App\Model\Video;
-use App\Repository\AchatRepository;
-use App\Repository\AbonnementRepository;
-use App\Repository\CommentaireRepository;
-use App\Repository\NoteRepository;
+use App\Repository\CommentRepository;
+use App\Repository\PurchaseRepository;
+use App\Repository\RatingRepository;
+use App\Repository\SubscriptionRepository;
 use App\Repository\VideoRepository;
 use App\Service\AuthService;
 use App\Service\CsrfService;
@@ -32,10 +32,10 @@ final class VideoController extends BaseController
         FlashService $flash,
         CsrfService $csrf,
         private VideoRepository $videos,
-        private CommentaireRepository $commentaires,
-        private NoteRepository $notes,
-        private AbonnementRepository $abonnements,
-        private AchatRepository $achats,
+        private CommentRepository $commentaires,
+        private RatingRepository $notes,
+        private SubscriptionRepository $abonnements,
+        private PurchaseRepository $achats,
         private PaymentService $payments,
     ) {
         parent::__construct($auth, $flash, $csrf);
@@ -140,7 +140,7 @@ final class VideoController extends BaseController
 
         if ('' !== $content) {
             $this->commentaires->save(
-                (new Commentaire())->setUtilisateur($user)->setVideo($video)->setCommentaire($content)
+                (new Comment())->setUser($user)->setVideo($video)->setComment($content)
             );
         }
         if (null !== $note) {
@@ -183,9 +183,9 @@ final class VideoController extends BaseController
         return $this->redirect('/video/' . $id);
     }
 
-    private function canAccess(Utilisateur $user, Video $video): bool
+    private function canAccess(User $user, Video $video): bool
     {
-        if (true === $video->getGratuite()) {
+        if (true === $video->getFree()) {
             return true;
         }
         $userId = (int) $user->getId();
@@ -195,7 +195,7 @@ final class VideoController extends BaseController
     /**
      * @return array<string, mixed>
      */
-    private function commentaireData(Video $video, Utilisateur $user): array
+    private function commentaireData(Video $video, User $user): array
     {
         $videoId = (int) $video->getId();
         return [

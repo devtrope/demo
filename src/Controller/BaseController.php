@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use App\Model\Utilisateur;
+use App\Model\User;
 use App\Service\AuthService;
 use App\Service\CsrfService;
 use App\Service\FlashService;
@@ -52,7 +52,7 @@ abstract class BaseController
         return is_numeric($value) ? (string) $value : '';
     }
 
-    protected function requireUser(): Utilisateur
+    protected function requireUser(): User
     {
         /**
          * Les contrôleurs protégés passent par le AuthMiddleware, ce qui

@@ -8,26 +8,26 @@ use DateTimeImmutable;
 use Ludens\ORM\Attribute\Entity;
 
 #[Entity]
-final class Paiement
+final class Payment
 {
     private ?int $id = null;
 
     private ?string $reference = null;
 
-    private ?string $statut = null;
+    private ?string $status = null;
 
-    private ?int $montant = null;
+    private ?int $amount = null;
 
-    private ?string $devise = null;
+    private ?string $currency = null;
 
     /**
      * Renseignée par la base de données au paiement
      */
-    private DateTimeImmutable $datePaiement;
+    private DateTimeImmutable $createdAt;
 
     private ?string $payerEmail = null;
 
-    private ?Utilisateur $utilisateur = null;
+    private ?User $user = null;
 
     public function getId(): ?int
     {
@@ -39,24 +39,24 @@ final class Paiement
         return $this->reference;
     }
 
-    public function getStatut(): ?string
+    public function getStatus(): ?string
     {
-        return $this->statut;
+        return $this->status;
     }
 
-    public function getMontant(): ?int
+    public function getAmount(): ?int
     {
-        return $this->montant;
+        return $this->amount;
     }
 
-    public function getDevise(): ?string
+    public function getCurrency(): ?string
     {
-        return $this->devise;
+        return $this->currency;
     }
 
-    public function getDatePaiement(): ?DateTimeImmutable
+    public function getCreatedAt(): ?DateTimeImmutable
     {
-        return $this->datePaiement ?? null;
+        return $this->createdAt ?? null;
     }
 
     public function getPayerEmail(): ?string
@@ -64,9 +64,9 @@ final class Paiement
         return $this->payerEmail;
     }
 
-    public function getUtilisateur(): ?Utilisateur
+    public function getUser(): ?User
     {
-        return $this->utilisateur;
+        return $this->user;
     }
 
     public function setId(int $id): self
@@ -81,27 +81,27 @@ final class Paiement
         return $this;
     }
 
-    public function setStatut(string $statut): self
+    public function setStatus(string $status): self
     {
-        $this->statut = $statut;
+        $this->status = $status;
         return $this;
     }
 
-    public function setMontant(int $montant): self
+    public function setAmount(int $amount): self
     {
-        $this->montant = $montant;
+        $this->amount = $amount;
         return $this;
     }
 
-    public function setDevise(string $devise): self
+    public function setCurrency(string $currency): self
     {
-        $this->devise = $devise;
+        $this->currency = $currency;
         return $this;
     }
 
-    public function setDatePaiement(DateTimeImmutable $datePaiement): self
+    public function setCreatedAt(DateTimeImmutable $createdAt): self
     {
-        $this->datePaiement = $datePaiement;
+        $this->createdAt = $createdAt;
         return $this;
     }
 
@@ -111,9 +111,9 @@ final class Paiement
         return $this;
     }
 
-    public function setUtilisateur(Utilisateur $utilisateur): self
+    public function setUser(User $user): self
     {
-        $this->utilisateur = $utilisateur;
+        $this->user = $user;
         return $this;
     }
 }

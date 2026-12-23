@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Service;
 
-use App\Model\Utilisateur;
-use App\Repository\UtilisateurRepository;
+use App\Model\User;
+use App\Repository\UserRepository;
 
 final class AuthService
 {
-    public function __construct(private UtilisateurRepository $users)
+    public function __construct(private UserRepository $users)
     {
     }
 
-    public function user(): ?Utilisateur
+    public function user(): ?User
     {
         $id = $_SESSION['user_id'] ?? null;
         if (!is_numeric($id)) {
@@ -27,7 +27,7 @@ final class AuthService
         return $user;
     }
 
-    public function login(Utilisateur $user): void
+    public function login(User $user): void
     {
         session_regenerate_id(true);
         $_SESSION['user_id'] = $user->getId();

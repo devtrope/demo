@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Model\User;
 use App\Model\Utilisateur;
+use App\Repository\UserRepository;
 use App\Repository\UtilisateurRepository;
 use App\Service\AuthService;
 use App\Service\CsrfService;
@@ -21,7 +23,7 @@ final class AuthController extends BaseController
         AuthService $auth,
         FlashService $flash,
         CsrfService $csrf,
-        private UtilisateurRepository $users,
+        private UserRepository $users,
         private MailerService $mailer,
     ) {
         parent::__construct($auth, $flash, $csrf);
@@ -53,7 +55,7 @@ final class AuthController extends BaseController
         }
 
         $this->auth->login($user);
-        $this->flash->success(sprintf('Content de vous revoir %s !', $user->getPrenom()));
+        $this->flash->success(sprintf('Content de vous revoir %s !', $user->getFirstName()));
         return $this->redirect('/catalogue');
     }
 
@@ -107,10 +109,10 @@ final class AuthController extends BaseController
         }
 
         $code = (string) random_int(1000, 9999);
-        $user = (new Utilisateur())
-            ->setNom($nom)
-            ->setPrenom($prenom)
-            ->setPseudo($pseudo)
+        $user = (new User())
+            ->setName($nom)
+            ->setFirstName($prenom)
+            ->setUsername($pseudo)
             ->setMail($mail)
             ->setPass(password_hash($pass, PASSWORD_DEFAULT))
             ->setConfirmKey($code)

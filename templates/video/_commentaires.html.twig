@@ -31,23 +31,23 @@
     {% for commentaire in commentaires %}
         <article class="flex gap-4 rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
             {% if commentaire.pic %}
-                <img src="/{{ commentaire.pic }}" alt="{{ commentaire.pseudo }}" class="h-10 w-10 shrink-0 rounded-full object-cover">
+                <img src="/{{ commentaire.pic }}" alt="{{ commentaire.username }}" class="h-10 w-10 shrink-0 rounded-full object-cover">
             {% else %}
-                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-600 font-bold text-white">{{ commentaire.pseudo|first|upper }}</span>
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-600 font-bold text-white">{{ commentaire.username|first|upper }}</span>
             {% endif %}
             <div class="min-w-0 flex-1">
                 <div class="flex flex-wrap items-center gap-2">
-                    <span class="font-semibold text-white">{{ commentaire.pseudo }}</span>
-                    {% if commentaire.note %}
-                        {% include 'partials/stars.html.twig' with {note: commentaire.note} %}
+                    <span class="font-semibold text-white">{{ commentaire.username }}</span>
+                    {% if commentaire.rate %}
+                        {% include 'partials/stars.html.twig' with {note: commentaire.rate} %}
                     {% endif %}
-                    <time class="text-xs text-slate-500">{{ commentaire.date_commentaire|date('d/m/Y à H:i') }}</time>
-                    {% if currentUser and currentUser.id == commentaire.utilisateur_id %}
+                    <time class="text-xs text-slate-500">{{ commentaire.created_at|date('d/m/Y à H:i') }}</time>
+                    {% if currentUser and currentUser.id == commentaire.user_id %}
                         <button type="button" data-remove-comment="/video/{{ video.id }}/commentaires/{{ commentaire.id }}/supprimer" data-token="{{ csrfToken }}"
                                 class="ml-auto text-xs font-medium text-rose-400 transition hover:text-rose-300">Supprimer</button>
                     {% endif %}
                 </div>
-                <p class="mt-2 whitespace-pre-line text-slate-300">{{ commentaire.commentaire }}</p>
+                <p class="mt-2 whitespace-pre-line text-slate-300">{{ commentaire.comment }}</p>
             </div>
         </article>
     {% else %}

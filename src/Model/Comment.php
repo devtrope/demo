@@ -8,29 +8,29 @@ use DateTimeImmutable;
 use Ludens\ORM\Attribute\Entity;
 
 #[Entity]
-final class Commentaire
+final class Comment
 {
     private ?int $id = null;
 
-    private ?Utilisateur $utilisateur = null;
+    private ?User $user = null;
 
     private ?Video $video = null;
 
-    private ?string $commentaire = null;
+    private ?string $comment = null;
 
     /**
      * Renseignée par la base de données à la publication
      */
-    private DateTimeImmutable $dateCommentaire;
+    private DateTimeImmutable $createdAt;
 
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    public function getUtilisateur(): ?Utilisateur
+    public function getUser(): ?User
     {
-        return $this->utilisateur;
+        return $this->user;
     }
 
     public function getVideo(): ?Video
@@ -38,14 +38,14 @@ final class Commentaire
         return $this->video;
     }
 
-    public function getCommentaire(): ?string
+    public function getComment(): ?string
     {
-        return $this->commentaire;
+        return $this->comment;
     }
 
-    public function getDateCommentaire(): ?DateTimeImmutable
+    public function getCreatedAt(): ?DateTimeImmutable
     {
-        return $this->dateCommentaire ?? null;
+        return $this->createdAt ?? null;
     }
 
     public function setId(int $id): self
@@ -54,9 +54,9 @@ final class Commentaire
         return $this;
     }
 
-    public function setUtilisateur(Utilisateur $utilisateur): self
+    public function setUser(User $user): self
     {
-        $this->utilisateur = $utilisateur;
+        $this->user = $user;
         return $this;
     }
 
@@ -66,15 +66,15 @@ final class Commentaire
         return $this;
     }
 
-    public function setCommentaire(string $commentaire): self
+    public function setComment(string $comment): self
     {
-        $this->commentaire = $commentaire;
+        $this->comment = $comment;
         return $this;
     }
 
-    public function setDateCommentaire(DateTimeImmutable $dateCommentaire): self
+    public function setCreatedAt(DateTimeImmutable $createdAt): self
     {
-        $this->dateCommentaire = $dateCommentaire;
+        $this->createdAt = $createdAt;
         return $this;
     }
 }

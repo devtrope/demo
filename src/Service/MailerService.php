@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service;
 
-use App\Model\Utilisateur;
+use App\Model\User;
 use Ludens\Core\Configuration;
 
 /**
@@ -20,27 +20,27 @@ final class MailerService
     {
     }
 
-    public function sendConfirmationCode(Utilisateur $user, string $code): void
+    public function sendConfirmationCode(User $user, string $code): void
     {
         $this->deliver(
             $user,
             'Confirmez votre inscription',
-            sprintf("Bonjour %s,\n\nBienvenue sur DON'T ATUNE ! Votre code de confirmation est : %s", $user->getPrenom(), $code),
+            sprintf("Bonjour %s,\n\nBienvenue sur DON'T ATUNE ! Votre code de confirmation est : %s", $user->getFirstName(), $code),
             $code
         );
     }
 
-    public function sendPasswordResetCode(Utilisateur $user, string $code): void
+    public function sendPasswordResetCode(User $user, string $code): void
     {
         $this->deliver(
             $user,
             'Réinitialisation de votre mot de passe',
-            sprintf("Bonjour %s,\n\nVoici votre code de réinitialisation : %s. Il est valable pendant 1 heure.", $user->getPrenom(), $code),
+            sprintf("Bonjour %s,\n\nVoici votre code de réinitialisation : %s. Il est valable pendant 1 heure.", $user->getFirstName(), $code),
             $code
         );
     }
 
-    private function deliver(Utilisateur $user, string $subject, string $body, string $code): void
+    private function deliver(User $user, string $subject, string $body, string $code): void
     {
         error_log(sprintf('[mail] To: %s | Subject: %s | Body: %s', $user->getMail(), $subject, $body));
 

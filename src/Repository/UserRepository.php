@@ -4,39 +4,39 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
-use App\Model\Utilisateur;
+use App\Model\User;
 use DateTimeImmutable;
 use Ludens\ORM\AbstractRepository;
 
 /**
- * @extends AbstractRepository<Utilisateur>
+ * @extends AbstractRepository<User>
  */
-final class UtilisateurRepository extends AbstractRepository
+final class UserRepository extends AbstractRepository
 {
     use InteractsWithDatabase;
 
     /**
-     * @return class-string<Utilisateur>
+     * @return class-string<User>
      */
     protected function model(): string
     {
-        return Utilisateur::class;
+        return User::class;
     }
 
     /**
      * Retrouve un utilisateur à partir de son adresse mail ou de son pseudo
      */
-    public function findByIdentifiant(string $identifiant): ?Utilisateur
+    public function findByIdentifiant(string $identifiant): ?User
     {
         return $this->fetchOne(
             $this->query()
-                ->where('mail = :identifiant_mail OR pseudo = :identifiant_pseudo')
+                ->where('mail = :identifiant_mail OR username = :identifiant_pseudo')
                 ->setParameter('identifiant_mail', $identifiant)
                 ->setParameter('identifiant_pseudo', $identifiant)
         );
     }
 
-    public function findByMail(string $mail): ?Utilisateur
+    public function findByMail(string $mail): ?User
     {
         return $this->fetchOne(
             $this->query()->where('mail = :mail')->setParameter('mail', $mail)
@@ -45,21 +45,21 @@ final class UtilisateurRepository extends AbstractRepository
 
     public function deleteUser(int $userId): void
     {
-        $this->executeStatement('DELETE FROM utilisateurs WHERE id = :id', ['id' => $userId]);
+        $this->executeStatement('DELETE FROM users WHERE id = :id', ['id' => $userId]);
     }
 
-    public function pseudoExists(string $pseudo): bool
+    public function pseudoExists(string $username): bool
     {
         return (bool) $this->fetchValue(
-            'SELECT COUNT(*) FROM utilisateurs WHERE pseudo = :pseudo',
-            ['pseudo' => $pseudo]
+            'SELECT COUNT(*) FROM users WHERE username = :username',
+            ['username' => $username]
         );
     }
 
     public function mailExists(string $mail): bool
     {
         return (bool) $this->fetchValue(
-            'SELECT COUNT(*) FROM utilisateurs WHERE mail = :mail',
+            'SELECT COUNT(*) FROM users WHERE mail = :mail',
             ['mail' => $mail]
         );
     }
@@ -67,7 +67,7 @@ final class UtilisateurRepository extends AbstractRepository
     public function mailBelongsToAnotherUser(string $mail, int $userId): bool
     {
         return (bool) $this->fetchValue(
-            'SELECT COUNT(*) FROM utilisateurs WHERE mail = :mail AND id != :id',
+            'SELECT COUNT(*) FROM users WHERE mail = :mail AND id != :id',
             ['mail' => $mail, 'id' => $userId]
         );
     }
@@ -75,7 +75,7 @@ final class UtilisateurRepository extends AbstractRepository
     public function updateMail(int $userId, string $mail): void
     {
         $this->executeStatement(
-            'UPDATE utilisateurs SET mail = :mail WHERE id = :id',
+            'UPDATE users SET mail = :mail WHERE id = :id',
             ['mail' => $mail, 'id' => $userId]
         );
     }
@@ -83,7 +83,7 @@ final class UtilisateurRepository extends AbstractRepository
     public function updatePic(int $userId, string $pic): void
     {
         $this->executeStatement(
-            'UPDATE utilisateurs SET pic = :pic WHERE id = :id',
+            'UPDATE users SET pic = :pic WHERE id = :id',
             ['pic' => $pic, 'id' => $userId]
         );
     }
@@ -91,7 +91,7 @@ final class UtilisateurRepository extends AbstractRepository
     public function confirmAccount(int $userId): void
     {
         $this->executeStatement(
-            'UPDATE utilisateurs SET confirm = 1, confirm_key = NULL WHERE id = :id',
+            'UPDATE users SET confirm = 1, confirm_key = NULL WHERE id = :id',
             ['id' => $userId]
         );
     }
@@ -99,7 +99,7 @@ final class UtilisateurRepository extends AbstractRepository
     public function requestPasswordReset(int $userId, string $resetKeyHash, DateTimeImmutable $expires): void
     {
         $this->executeStatement(
-            'UPDATE utilisateurs SET reset_key = :reset_key, reset_expires = :reset_expires WHERE id = :id',
+            'UPDATE users SET reset_key = :reset_key, reset_expires = :reset_expires WHERE id = :id',
             [
                 'reset_key' => $resetKeyHash,
                 'reset_expires' => $expires->format('Y-m-d H:i:s'),
@@ -108,7 +108,7 @@ final class UtilisateurRepository extends AbstractRepository
         );
     }
 
-    public function findByResetKey(string $resetKeyHash): ?Utilisateur
+    public function findByResetKey(string $resetKeyHash): ?User
     {
         return $this->fetchOne(
             $this->query()
@@ -120,7 +120,7 @@ final class UtilisateurRepository extends AbstractRepository
     public function resetPassword(int $userId, string $passwordHash): void
     {
         $this->executeStatement(
-            'UPDATE utilisateurs SET pass = :pass, reset_key = NULL, reset_expires = NULL WHERE id = :id',
+            'UPDATE users SET pass = :pass, reset_key = NULL, reset_expires = NULL WHERE id = :id',
             ['pass' => $passwordHash, 'id' => $userId]
         );
     }

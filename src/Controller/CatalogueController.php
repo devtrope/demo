@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use App\Repository\ThemeRepository;
 use App\Repository\VideoRepository;
 use App\Service\AuthService;
 use App\Service\CsrfService;
@@ -13,6 +12,7 @@ use Ludens\Http\Attribute\WithMiddleware;
 use Ludens\Http\Request;
 use Ludens\Http\Response;
 use App\Middleware\AuthMiddleware;
+use App\Repository\TopicRepository;
 
 #[WithMiddleware(AuthMiddleware::class)]
 final class CatalogueController extends BaseController
@@ -26,7 +26,7 @@ final class CatalogueController extends BaseController
         FlashService $flash,
         CsrfService $csrf,
         private VideoRepository $videos,
-        private ThemeRepository $themes,
+        private TopicRepository $themes,
     ) {
         parent::__construct($auth, $flash, $csrf);
     }

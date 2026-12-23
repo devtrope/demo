@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Service;
 
-use App\Model\Achat;
-use App\Model\Abonnement;
-use App\Model\Formule;
-use App\Model\Paiement;
-use App\Model\Utilisateur;
+use App\Model\Payment;
+use App\Model\Purchase;
+use App\Model\Subscription;
+use App\Model\Type;
+use App\Model\User;
 use App\Model\Video;
-use App\Repository\AchatRepository;
-use App\Repository\AbonnementRepository;
-use App\Repository\PaiementRepository;
+use App\Repository\PaymentRepository;
+use App\Repository\PurchaseRepository;
+use App\Repository\SubscriptionRepository;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use Ludens\Database\Database;
@@ -26,9 +26,9 @@ final class PaymentService
 {
     public function __construct(
         private Database $database,
-        private AchatRepository $achats,
-        private AbonnementRepository $abonnements,
-        private PaiementRepository $paiements,
+        private PurchaseRepository $purchases,
+        private SubscriptionRepository $subscriptions,
+        private PaymentRepository $payments,
     ) {
     }
 
@@ -60,7 +60,7 @@ final class PaymentService
         return $errors;
     }
 
-    public function payVideo(Utilisateur $user, Video $video, string $numero, string $expiration, string $cvc): void
+    public function payVideo(User $user, Video $video, string $numero, string $expiration, string $cvc): void
     {
         $this->guardValidCard($numero, $expiration, $cvc);
 
@@ -69,10 +69,10 @@ final class PaymentService
         try {
             $userId = $user->getId();
             $videoId = $video->getId();
-            if (null !== $userId && null !== $videoId && !$this->achats->exists($userId, $videoId)) {
-                $this->achats->save((new Achat())->setUtilisateur($user)->setVideo($video));
+            if (null !== $userId && null !== $videoId && !$this->purchases->exists($userId, $videoId)) {
+                $this->purchases->save((new Purchase())->setUser($user)->setVideo($video));
             }
-            $this->recordPayment($user, $video->getPrix() ?? 0, 'VIDEO-' . ($videoId ?? '0'));
+            $this->recordPayment($user, $video->getPrice() ?? 0, 'VIDEO-' . ($videoId ?? '0'));
             $connection->commit();
         } catch (Throwable $e) {
             $connection->rollBack();
@@ -80,21 +80,21 @@ final class PaymentService
         }
     }
 
-    public function payFormule(Utilisateur $user, Formule $formule, string $numero, string $expiration, string $cvc): void
+    public function payFormule(User $user, Type $formule, string $numero, string $expiration, string $cvc): void
     {
         $this->guardValidCard($numero, $expiration, $cvc);
 
         $connection = $this->database->getConnection();
         $connection->beginTransaction();
         try {
-            $this->abonnements->save(
-                (new Abonnement())
-                    ->setFormule($formule)
-                    ->setUtilisateur($user)
-                    ->setActif(true)
-                    ->setEstEssai(false)
+            $this->subscriptions->save(
+                (new Subscription())
+                    ->setType($formule)
+                    ->setUser($user)
+                    ->setActive(true)
+                    ->setIsTrial(false)
             );
-            $this->recordPayment($user, $formule->getPrix() ?? 0, 'ABO-' . ($formule->getId() ?? '0'));
+            $this->recordPayment($user, $formule->getPrice() ?? 0, 'ABO-' . ($formule->getId() ?? '0'));
             $connection->commit();
         } catch (Throwable $e) {
             $connection->rollBack();
@@ -102,14 +102,14 @@ final class PaymentService
         }
     }
 
-    public function startTrial(Utilisateur $user, Formule $formule): void
+    public function startTrial(User $user, Type $formule): void
     {
-        $this->abonnements->save(
-            (new Abonnement())
-                ->setFormule($formule)
-                ->setUtilisateur($user)
-                ->setActif(true)
-                ->setEstEssai(true)
+        $this->subscriptions->save(
+            (new Subscription())
+                ->setType($formule)
+                ->setUser($user)
+                ->setActive(true)
+                ->setIsTrial(true)
         );
     }
 
@@ -121,16 +121,16 @@ final class PaymentService
         }
     }
 
-    private function recordPayment(Utilisateur $user, int $montant, string $reference): void
+    private function recordPayment(User $user, int $montant, string $reference): void
     {
-        $this->paiements->save(
-            (new Paiement())
+        $this->payments->save(
+            (new Payment())
                 ->setReference(sprintf('%s-%s-%s', $reference, $user->getId() ?? '0', bin2hex(random_bytes(4))))
-                ->setStatut('approved')
-                ->setMontant($montant)
-                ->setDevise('EUR')
+                ->setStatus('approved')
+                ->setAmount($montant)
+                ->setCurrency('EUR')
                 ->setPayerEmail($user->getMail() ?? '')
-                ->setUtilisateur($user)
+                ->setUser($user)
         );
     }
 }

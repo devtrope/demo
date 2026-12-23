@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Middleware\AuthMiddleware;
-use App\Repository\AbonnementRepository;
-use App\Repository\FormuleRepository;
+use App\Repository\SubscriptionRepository;
+use App\Repository\TypeRepository;
 use App\Service\AuthService;
 use App\Service\CsrfService;
 use App\Service\FlashService;
@@ -25,8 +25,8 @@ final class AbonnementController extends BaseController
         AuthService $auth,
         FlashService $flash,
         CsrfService $csrf,
-        private FormuleRepository $formules,
-        private AbonnementRepository $abonnements,
+        private TypeRepository $formules,
+        private SubscriptionRepository $abonnements,
         private PaymentService $payments,
     ) {
         parent::__construct($auth, $flash, $csrf);
@@ -56,7 +56,7 @@ final class AbonnementController extends BaseController
         if (null === $formule) {
             throw new NotFoundException('Formule introuvable');
         }
-        if (($formule->getEssaiJours() ?? 0) <= 0) {
+        if (($formule->getTrial() ?? 0) <= 0) {
             $this->flash->error('Cette formule ne propose pas de période d\'essai.');
             return $this->redirect('/abonnement');
         }
@@ -66,7 +66,7 @@ final class AbonnementController extends BaseController
         }
 
         $this->payments->startTrial($user, $formule);
-        $this->flash->success(sprintf('Votre essai gratuit de %d jours a commencé !', $formule->getEssaiJours()));
+        $this->flash->success(sprintf('Votre essai gratuit de %d jours a commencé !', $formule->getTrial()));
         return $this->redirect('/abonnement');
     }
 

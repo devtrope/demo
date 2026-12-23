@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use App\Repository\FormuleRepository;
+use App\Repository\TypeRepository;
 use App\Repository\VideoRepository;
 use App\Service\AuthService;
 use App\Service\CsrfService;
@@ -21,7 +21,7 @@ final class HomeController extends BaseController
         FlashService $flash,
         CsrfService $csrf,
         private VideoRepository $videos,
-        private FormuleRepository $formules,
+        private TypeRepository $formules,
     ) {
         parent::__construct($auth, $flash, $csrf);
     }

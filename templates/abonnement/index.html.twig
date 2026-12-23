@@ -14,14 +14,14 @@
                 <div class="flex flex-wrap items-center justify-between gap-4">
                     <div>
                         <p class="text-xs font-semibold uppercase tracking-wider text-brand-300">Votre abonnement en cours</p>
-                        <h2 class="mt-1 text-2xl font-bold text-white">{{ abonnement.formule_nom }}</h2>
+                        <h2 class="mt-1 text-2xl font-bold text-white">{{ abonnement.topic_name }}</h2>
                         <p class="mt-2 text-sm text-slate-300">
-                            {% if abonnement.est_essai %}
+                            {% if abonnement.is_trial %}
                                 Période d'essai — se termine le
-                                <strong class="text-white">{{ abonnement.date_fin_essai|date('d/m/Y') }}</strong>
+                                <strong class="text-white">{{ abonnement.end_date_trial|date('d/m/Y') }}</strong>
                             {% else %}
                                 Valable jusqu'au
-                                <strong class="text-white">{{ abonnement.date_fin|date('d/m/Y') }}</strong>
+                                <strong class="text-white">{{ abonnement.end_date|date('d/m/Y') }}</strong>
                             {% endif %}
                         </p>
                     </div>
@@ -36,19 +36,19 @@
         <div class="grid gap-6 md:grid-cols-2">
             {% for formule in formules %}
                 <article class="flex flex-col rounded-2xl border border-slate-800 bg-slate-900/60 p-6">
-                    <h2 class="text-xl font-bold text-white">{{ formule.nom }}</h2>
+                    <h2 class="text-xl font-bold text-white">{{ formule.name }}</h2>
                     <p class="mt-2 flex-1 text-sm text-slate-400">{{ formule.description }}</p>
-                    <p class="mt-4 text-3xl font-extrabold text-white">{{ formule.prix }} €<span class="text-sm font-normal text-slate-500"> / {{ formule.dureeJours }} jours</span></p>
+                    <p class="mt-4 text-3xl font-extrabold text-white">{{ formule.price }} €<span class="text-sm font-normal text-slate-500"> / {{ formule.duration }} jours</span></p>
                     <div class="mt-6 flex flex-col gap-2">
-                        {% if formule.essaiJours > 0 %}
+                        {% if formule.trial > 0 %}
                             <form method="post" action="/abonnement/{{ formule.id }}/essai">
                                 <input type="hidden" name="_token" value="{{ csrfToken }}">
                                 <button type="submit" class="w-full rounded-xl border border-emerald-500/50 px-4 py-2.5 font-semibold text-emerald-300 transition hover:bg-emerald-500/10">
-                                    Essai gratuit de {{ formule.essaiJours }} jours
+                                    Essai gratuit de {{ formule.trial }} jours
                                 </button>
                             </form>
                         {% endif %}
-                        <a href="/abonnement/{{ formule.id }}/payer" class="rounded-xl bg-brand-600 px-4 py-2.5 text-center font-semibold text-white transition hover:bg-brand-500">Souscrire — {{ formule.prix }} €</a>
+                        <a href="/abonnement/{{ formule.id }}/payer" class="rounded-xl bg-brand-600 px-4 py-2.5 text-center font-semibold text-white transition hover:bg-brand-500">Souscrire — {{ formule.price }} €</a>
                     </div>
                 </article>
             {% endfor %}

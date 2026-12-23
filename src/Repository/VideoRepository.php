@@ -15,10 +15,10 @@ final class VideoRepository extends AbstractRepository
     use InteractsWithDatabase;
 
     private const array TRIS = [
-        'recent' => 'v.date_ajout DESC',
-        'prix_asc' => 'v.prix ASC, v.date_ajout DESC',
-        'prix_desc' => 'v.prix DESC, v.date_ajout DESC',
-        'note' => 'moyenne DESC, nbr_notes DESC, v.date_ajout DESC',
+        'recent' => 'v.created_at DESC',
+        'prix_asc' => 'v.price ASC, v.created_at DESC',
+        'prix_desc' => 'v.price DESC, v.created_at DESC',
+        'note' => 'average DESC, number_ratings DESC, v.created_at DESC',
     ];
 
     /**
@@ -38,29 +38,29 @@ final class VideoRepository extends AbstractRepository
      * @return list<array<string, mixed>>
      */
     public function catalogue(
-        int $utilisateurId,
+        int $userId,
         string $search = '',
         string $type = 'tous',
         array $themeIds = [],
         string $tri = 'recent',
         ?int $limit = null,
     ): array {
-        $parameters = ['utilisateur_id_select' => $utilisateurId];
+        $parameters = ['user_id_select' => $userId];
         $conditions = [];
 
         if ('' !== $search) {
-            $conditions[] = '(v.titre LIKE :search_titre OR v.description LIKE :search_description)';
-            $parameters['search_titre'] = '%' . $search . '%';
+            $conditions[] = '(v.title LIKE :search_titre OR v.description LIKE :search_description)';
+            $parameters['search_title'] = '%' . $search . '%';
             $parameters['search_description'] = '%' . $search . '%';
         }
 
         if ('gratuites' === $type) {
-            $conditions[] = 'v.gratuite = 1';
+            $conditions[] = 'v.free = 1';
         } elseif ('payantes' === $type) {
-            $conditions[] = 'v.gratuite = 0';
+            $conditions[] = 'v.free = 0';
         } elseif ('achetees' === $type) {
-            $conditions[] = 'EXISTS (SELECT 1 FROM achats a WHERE a.video_id = v.id AND a.utilisateur_id = :utilisateur_id_filter)';
-            $parameters['utilisateur_id_filter'] = $utilisateurId;
+            $conditions[] = 'EXISTS (SELECT 1 FROM purchases p WHERE p.video_id = v.id AND p.user_id = :user_id_filter)';
+            $parameters['user_id_filter'] = $userId;
         }
 
         if ([] !== $themeIds) {
@@ -69,23 +69,23 @@ final class VideoRepository extends AbstractRepository
                 $placeholders[] = ':theme_' . $index;
                 $parameters['theme_' . $index] = $themeId;
             }
-            $conditions[] = 'v.theme_id IN (' . implode(', ', $placeholders) . ')';
+            $conditions[] = 'v.topic_id IN (' . implode(', ', $placeholders) . ')';
         }
 
-        $sql = 'SELECT v.id, v.titre, v.description, v.gratuite, v.lien, v.miniature, v.prix, v.date_ajout,
-                       t.nom AS theme_nom, t.couleur AS theme_couleur,
-                       COALESCE(AVG(n.note), 0) AS moyenne,
-                       COUNT(n.id) AS nbr_notes,
-                       EXISTS (SELECT 1 FROM achats a WHERE a.video_id = v.id AND a.utilisateur_id = :utilisateur_id_select) AS achete
+        $sql = 'SELECT v.id, v.title, v.description, v.free, v.link, v.thumbnail, v.price, v.created_at,
+                       t.name AS topic_name, t.color AS topic_color,
+                       COALESCE(AVG(r.rate), 0) AS average,
+                       COUNT(r.id) AS number_ratings,
+                       EXISTS (SELECT 1 FROM purchases p WHERE p.video_id = v.id AND p.user_id = :user_id_select) AS achete
                 FROM videos v
-                INNER JOIN themes t ON t.id = v.theme_id
-                LEFT JOIN notes n ON n.video_id = v.id';
+                INNER JOIN topics t ON t.id = v.topic_id
+                LEFT JOIN ratings r ON r.video_id = v.id';
 
         if ([] !== $conditions) {
             $sql .= ' WHERE ' . implode(' AND ', $conditions);
         }
 
-        $sql .= ' GROUP BY v.id, t.nom, t.couleur
+        $sql .= ' GROUP BY v.id, t.name, t.color
                   ORDER BY ' . (self::TRIS[$tri] ?? self::TRIS['recent']);
 
         if (null !== $limit) {
@@ -101,11 +101,11 @@ final class VideoRepository extends AbstractRepository
     public function latestFree(): ?array
     {
         return $this->fetchRow(
-            'SELECT v.id, v.titre, v.description, v.lien, v.miniature, v.date_ajout, t.nom AS theme_nom, t.couleur AS theme_couleur
+            'SELECT v.id, v.title, v.description, v.link, v.thumbnail, v.created_at, t.name AS topic_name, t.color AS topic_color
              FROM videos v
-             INNER JOIN themes t ON t.id = v.theme_id
-             WHERE v.gratuite = 1
-             ORDER BY v.date_ajout DESC
+             INNER JOIN topics t ON t.id = v.topic_id
+             WHERE v.free = 1
+             ORDER BY v.created_at DESC
              LIMIT 1'
         );
     }

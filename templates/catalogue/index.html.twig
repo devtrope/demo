@@ -42,8 +42,8 @@
                         <label class="cursor-pointer">
                             <input type="checkbox" name="themes[]" value="{{ theme.id }}" class="peer sr-only" {% if theme.id in filters.themes %}checked{% endif %}>
                             <span class="inline-flex items-center gap-2 rounded-full border border-slate-700 px-3 py-1.5 text-sm text-slate-400 transition peer-checked:border-brand-500 peer-checked:bg-brand-600 peer-checked:text-white">
-                                <span class="h-2 w-2 rounded-full" style="background-color: {{ theme.couleur }}"></span>
-                                {{ theme.nom }}
+                                <span class="h-2 w-2 rounded-full" style="background-color: {{ theme.color }}"></span>
+                                {{ theme.name }}
                             </span>
                         </label>
                     {% endfor %}

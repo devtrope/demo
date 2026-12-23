@@ -7,15 +7,15 @@ namespace App\Model;
 use Ludens\ORM\Attribute\Entity;
 
 #[Entity]
-final class Note
+final class Rating
 {
     private ?int $id = null;
 
     private ?Video $video = null;
 
-    private ?Utilisateur $utilisateur = null;
+    private ?User $user = null;
 
-    private ?int $note = null;
+    private ?int $rate = null;
 
     public function getId(): ?int
     {
@@ -27,14 +27,14 @@ final class Note
         return $this->video;
     }
 
-    public function getUtilisateur(): ?Utilisateur
+    public function getUser(): ?User
     {
-        return $this->utilisateur;
+        return $this->user;
     }
 
-    public function getNote(): ?int
+    public function getRate(): ?int
     {
-        return $this->note;
+        return $this->rate;
     }
 
     public function setId(int $id): self
@@ -49,15 +49,15 @@ final class Note
         return $this;
     }
 
-    public function setUtilisateur(Utilisateur $utilisateur): self
+    public function setUser(User $user): self
     {
-        $this->utilisateur = $utilisateur;
+        $this->user = $user;
         return $this;
     }
 
-    public function setNote(int $note): self
+    public function setRate(int $rate): self
     {
-        $this->note = $note;
+        $this->rate = $rate;
         return $this;
     }
 }

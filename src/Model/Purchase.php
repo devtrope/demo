@@ -8,27 +8,27 @@ use DateTimeImmutable;
 use Ludens\ORM\Attribute\Entity;
 
 #[Entity]
-final class Achat
+final class Purchase
 {
     private ?int $id = null;
 
-    private ?Utilisateur $utilisateur = null;
+    private ?User $user = null;
 
     private ?Video $video = null;
 
     /**
      * Renseignée par la base de données à l'achat
      */
-    private DateTimeImmutable $dateAchat;
+    private DateTimeImmutable $createdAt;
 
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    public function getUtilisateur(): ?Utilisateur
+    public function getUser(): ?User
     {
-        return $this->utilisateur;
+        return $this->user;
     }
 
     public function getVideo(): ?Video
@@ -36,9 +36,9 @@ final class Achat
         return $this->video;
     }
 
-    public function getDateAchat(): ?DateTimeImmutable
+    public function getCreatedAt(): ?DateTimeImmutable
     {
-        return $this->dateAchat ?? null;
+        return $this->createdAt ?? null;
     }
 
     public function setId(int $id): self
@@ -47,9 +47,9 @@ final class Achat
         return $this;
     }
 
-    public function setUtilisateur(Utilisateur $utilisateur): self
+    public function setUser(User $user): self
     {
-        $this->utilisateur = $utilisateur;
+        $this->user = $user;
         return $this;
     }
 
@@ -59,9 +59,9 @@ final class Achat
         return $this;
     }
 
-    public function setDateAchat(DateTimeImmutable $dateAchat): self
+    public function setCreatedAt(DateTimeImmutable $createdAt): self
     {
-        $this->dateAchat = $dateAchat;
+        $this->createdAt = $createdAt;
         return $this;
     }
 }
