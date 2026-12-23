@@ -1,0 +1,13 @@
+{% extends 'layout.html.twig' %}
+
+{% block title %}405{% endblock %}
+
+{% block content %}
+    <div class="mx-auto flex max-w-xl flex-col items-center px-4 py-24 text-center">
+        <p class="text-7xl font-extrabold text-brand-500">405</p>
+        <h1 class="mt-4 text-2xl font-bold text-white">Méthode non autorisée</h1>
+        <p class="mt-2 text-slate-400">Cette action n'est pas disponible pour cette page.</p>
+        {% if message is defined and message is not empty %}<p class="mt-2 text-xs text-slate-600">{{ message }}</p>{% endif %}
+        <a href="/" class="mt-8 rounded-xl bg-brand-600 px-6 py-3 font-semibold text-white transition hover:bg-brand-500">Retour à l'accueil</a>
+    </div>
+{% endblock %}

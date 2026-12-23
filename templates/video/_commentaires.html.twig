@@ -1,0 +1,56 @@
+{# Partial rechargé en AJAX après l'ajout ou la suppression d'un commentaire #}
+<div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-6">
+    <h2 class="text-xl font-bold text-white">Commentaires <span class="text-sm font-normal text-slate-500">({{ commentaires|length }})</span></h2>
+
+    <form method="post" action="/video/{{ video.id }}/commentaires" data-ajax-form class="mt-5 space-y-4">
+        <input type="hidden" name="_token" value="{{ csrfToken }}">
+        <div>
+            <span class="mb-1.5 block text-sm font-medium text-slate-300">Votre note</span>
+            <div class="flex items-center gap-1">
+                <input type="hidden" id="note" name="note" value="{{ noteUtilisateur ?? '' }}">
+                {% for i in 1..5 %}
+                    <button type="button" data-star="{{ i }}" class="p-1 transition hover:scale-110 {% if noteUtilisateur is not null and i <= noteUtilisateur %}text-amber-400{% else %}text-slate-600{% endif %}" aria-label="Noter {{ i }} étoiles">
+                        <svg class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                        </svg>
+                    </button>
+                {% endfor %}
+                <span class="ml-2 text-xs text-slate-500">Cliquez pour noter, de 1 à 5 étoiles</span>
+            </div>
+        </div>
+        <div>
+            <label for="content" class="mb-1.5 block text-sm font-medium text-slate-300">Votre avis</label>
+            <textarea id="content" name="content" rows="3" placeholder="Qu'avez-vous pensé de cette vidéo ?"
+                      class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-white placeholder-slate-500 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30"></textarea>
+        </div>
+        <button type="submit" class="rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-500">Publier</button>
+    </form>
+</div>
+
+<div class="mt-6 space-y-4">
+    {% for commentaire in commentaires %}
+        <article class="flex gap-4 rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
+            {% if commentaire.pic %}
+                <img src="/{{ commentaire.pic }}" alt="{{ commentaire.pseudo }}" class="h-10 w-10 shrink-0 rounded-full object-cover">
+            {% else %}
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-600 font-bold text-white">{{ commentaire.pseudo|first|upper }}</span>
+            {% endif %}
+            <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-semibold text-white">{{ commentaire.pseudo }}</span>
+                    {% if commentaire.note %}
+                        {% include 'partials/stars.html.twig' with {note: commentaire.note} %}
+                    {% endif %}
+                    <time class="text-xs text-slate-500">{{ commentaire.date_commentaire|date('d/m/Y à H:i') }}</time>
+                    {% if currentUser and currentUser.id == commentaire.utilisateur_id %}
+                        <button type="button" data-remove-comment="/video/{{ video.id }}/commentaires/{{ commentaire.id }}/supprimer" data-token="{{ csrfToken }}"
+                                class="ml-auto text-xs font-medium text-rose-400 transition hover:text-rose-300">Supprimer</button>
+                    {% endif %}
+                </div>
+                <p class="mt-2 whitespace-pre-line text-slate-300">{{ commentaire.commentaire }}</p>
+            </div>
+        </article>
+    {% else %}
+        <p class="rounded-2xl border border-dashed border-slate-700 py-10 text-center text-slate-400">Soyez le premier à commenter cette vidéo !</p>
+    {% endfor %}
+</div>
