@@ -4,17 +4,26 @@ declare(strict_types=1);
 
 namespace Ludens\ORM;
 
+use DateTimeImmutable;
 use Ludens\Database\Database;
 use Ludens\Database\Exception\DatabaseException;
 use Ludens\Database\Exception\RecordNotFoundException;
 use Ludens\Database\QueryBuilder;
 use PDO;
+use ReflectionMethod;
+use ReflectionNamedType;
+use ReflectionParameter;
 
 /**
  * @template T of object
  */
 abstract class AbstractRepository
 {
+    /**
+     * @var array<string, ReflectionNamedType|null>
+     */
+    private array $setterTypes = [];
+
     /**
      * @param Database $database
      */
@@ -58,10 +67,7 @@ abstract class AbstractRepository
      */
     public function findOrFail(int $primaryKey): object
     {
-        if (null === $this->find($primaryKey)) {
-            throw new RecordNotFoundException;
-        }
-        return $this->find($primaryKey);
+        return $this->find($primaryKey) ?? throw new RecordNotFoundException;
     }
 
     /**
@@ -86,10 +92,7 @@ abstract class AbstractRepository
      */
     protected function fetchOne(QueryBuilder $builder): ?object
     {
-        if (false === isset($this->fetchAll($builder)[0])) {
-            return null;
-        }
-        return $this->fetchAll($builder)[0];
+        return $this->fetchAll($builder)[0] ?? null;
     }
 
     /**
@@ -100,13 +103,73 @@ abstract class AbstractRepository
     private function hydrate(array $record): object
     {
         $instance = new ($this->model())();
+
         foreach ($record as $column => $value) {
             $setter = 'set' . str_replace('_', '', ucwords($column, '_'));
             if (false === method_exists($instance, $setter)) {
                 throw new DatabaseException(\sprintf("%s has no %s() for column %s", $instance::class, $setter, $column));
             }
-            $instance->{$setter}($value);
+            $instance->{$setter}($this->convert($value, $this->setterType($instance, $setter)));
         }
         return $instance;
+    }
+
+    /**
+     * Retrieve the type that the setter is waiting for and keep it in
+     * a cache to avoid creating a ReflectionMethod for each row
+     *
+     * @param T $instance
+     * @param string $setter
+     * @return ReflectionNamedType|null
+     */
+    private function setterType(object $instance, string $setter): ?ReflectionNamedType
+    {
+        if (false === \array_key_exists($setter, $this->setterTypes)) {
+            $instanceToString = $instance::class;
+            $type = ReflectionMethod::createFromMethodName("{$instanceToString}::{$setter}")->getParameters()[0]->getType();
+            $this->setterTypes[$setter] = $type instanceof ReflectionNamedType ? $type : null;
+        }
+        return $this->setterTypes[$setter];
+    }
+
+    /**
+     * Convert the value received from the database to the value that the setter
+     * is waiting for
+     *
+     * @param mixed $value
+     * @param ReflectionNamedType|null $type
+     * @return mixed
+     */
+    private function convert(mixed $value, ?ReflectionNamedType $type): mixed
+    {
+        /**
+         * The scalar validation is to avoid PHPStan errors on value being cast from mixed to anything
+         * else
+         */
+        if (null === $value || null === $type || false === \is_scalar($value)) {
+            return $value;
+        }
+        
+        if ('bool' === $type->getName()) {
+            return (bool) $value;
+        }
+        
+        if ('int' === $type->getName()) {
+            return (int) $value;
+        }
+        
+        if ('float' === $type->getName()) {
+            return (float) $value;
+        }
+        
+        if ('string' === $type->getName()) {
+            return (string) $value;
+        }
+        
+        if (DateTimeImmutable::class === $type->getName()) {
+            return new DateTimeImmutable((string) $value);
+        }
+
+        return $value;
     }
 }

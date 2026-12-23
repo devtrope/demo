@@ -6,40 +6,95 @@ namespace App\Model;
 
 final class User
 {
+    /**
+     * @var int|null $id
+     */
     private ?int $id = null;
+
+    /**
+     * @var string|null $name
+     */
     private ?string $name = null;
+
+    /**
+     * @var string|null $first_name
+     */
     private ?string $first_name = null;
 
+    /**
+     * @var bool $active
+     */
+    private bool $active = true;
+
+    /**
+     * @return int|null
+     */
     public function getId(): ?int
     {
         return $this->id;
     }
 
+    /**
+     * @return string|null
+     */
     public function getName(): ?string
     {
         return $this->name;
     }
 
+    /**
+     * @return string|null
+     */
     public function getFirstName(): ?string
     {
         return $this->first_name;
     }
 
+    /**
+     * @return bool
+     */
+    public function getActive(): bool
+    {
+        return $this->active;
+    }
+
+    /**
+     * @param int $id
+     * @return User
+     */
     public function setId(int $id): User
     {
         $this->id = $id;
         return $this;
     }
 
+    /**
+     * @param string $name
+     * @return User
+     */
     public function setName(string $name): User
     {
         $this->name = $name;
         return $this;
     }
 
+    /**
+     * @param string $first_name
+     * @return User
+     */
     public function setFirstName(string $first_name): User
     {
         $this->first_name = $first_name;
+        return $this;
+    }
+
+    /**
+     * @param bool $active
+     * @return User
+     */
+    public function setActive(bool $active): User
+    {
+        $this->active = $active;
         return $this;
     }
 }

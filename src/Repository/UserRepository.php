@@ -19,4 +19,12 @@ final class UserRepository extends AbstractRepository
     {
         return User::class;
     }
+
+    /**
+     * @return list<User>
+     */
+    public function active(): array
+    {
+        return $this->fetchAll($this->query()->where('active = 1'));
+    }
 }

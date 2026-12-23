@@ -14,7 +14,7 @@ class HomeController
 {
     public function index(UserRepository $userRepository): Response
     {
-        return Response::view('index', ['users' => $userRepository->all()]);
+        return Response::view('index', ['users' => $userRepository->active()]);
     }
 
     #[Route('GET', '/about-us')]
