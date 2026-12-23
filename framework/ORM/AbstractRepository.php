@@ -5,14 +5,11 @@ declare(strict_types=1);
 namespace Ludens\ORM;
 
 use DateTimeImmutable;
-use Ludens\Container\Container;
-use Ludens\Core\Configuration;
 use Ludens\Database\Database;
 use Ludens\Database\Exception\DatabaseException;
 use Ludens\Database\Exception\RecordNotFoundException;
 use Ludens\Database\QueryBuilder;
 use PDO;
-use ReflectionClass;
 use ReflectionMethod;
 use ReflectionNamedType;
 
@@ -32,11 +29,10 @@ abstract class AbstractRepository
     private array $loaded = [];
 
     /**
-     * @param Container $container
-     * @param Configuration $configuration
+     * @param RepositoryResolver $repositoryResolver
      * @param Database $database
      */
-    public function __construct(private Container $container, private Configuration $configuration, private Database $database)
+    public function __construct(private RepositoryResolver $repositoryResolver, private Database $database)
     {}
 
     /**
@@ -193,12 +189,7 @@ abstract class AbstractRepository
              * @var class-string $model
              */
             $model = $type->getName();
-            $class = $this->configuration->get('orm.repository.namespace') . new ReflectionClass($model)->getShortName() . 'Repository';
-            /**
-             * @var AbstractRepository<T> $repository
-             */
-            $repository = $this->container->get($class);
-            return $repository->findOrFail((int) $value);
+            return $this->repositoryResolver->for($model)->findOrFail((int) $value);
         }
 
         return $value;
