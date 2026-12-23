@@ -9,7 +9,6 @@ use Ludens\Database\Database;
 use Ludens\Database\Exception\DatabaseException;
 use Ludens\Database\Exception\RecordNotFoundException;
 use Ludens\Database\QueryBuilder;
-use Ludens\Http\Exception\NotFoundException;
 use PDO;
 use ReflectionMethod;
 use ReflectionNamedType;

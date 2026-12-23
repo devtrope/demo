@@ -18,7 +18,7 @@ class ProfileController
 
     public function edit(User $user): Response
     {
-        return Response::json(['name' => $user->getName()]);
+        return Response::json($user);
     }
 
     #[Route('POST', '/profile/update')]

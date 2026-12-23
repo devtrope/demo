@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Ludens\Http;
 
 use Ludens\Http\Exception\ResponseAlreadySentException;
+use Ludens\Http\Normalizer;
 
 final class Response
 {
@@ -148,11 +149,11 @@ final class Response
     }
 
     /**
-     * @param array<mixed> $data
+     * @param mixed $data
      * @return Response
      */
-    public static function json(array $data): Response
+    public static function json(mixed $data): Response
     {
-        return new self()->setBody(json_encode($data, JSON_THROW_ON_ERROR))->setHeader('Content-Type', 'application/json');
+        return new self()->setBody(json_encode(Normalizer::normalize($data), JSON_THROW_ON_ERROR))->setHeader('Content-Type', 'application/json');
     }
 }
