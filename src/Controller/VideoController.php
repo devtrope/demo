@@ -42,23 +42,15 @@ final class VideoController extends BaseController
     }
 
     /**
-     * Les paramètres de route sont volontairement non typés : le routeur du
-     * framework ne supporte pas les types scalaires natifs.  La conversion en
-     * int est faite par le routeur grâce au {id:int} du chemin.
-     *
-     * @param int $id
+     * @param Video $video
      */
-    #[Route('GET', '/video/{id:int}')]
-    public function watch($id): Response
+    #[Route('GET', '/video/{video:App\Model\Video}')]
+    public function watch(Video $video): Response
     {
         $user = $this->requireUser();
-        $video = $this->videos->find($id);
-        if (null === $video) {
-            throw new NotFoundException('Vidéo introuvable');
-        }
         if (!$this->canAccess($user, $video)) {
             $this->flash->error('Ce contenu est payant : achetez-le à l\'unité ou souscrivez un abonnement pour le regarder.');
-            return $this->redirect('/video/' . $id . '/payer');
+            return $this->redirect('/video/' . $video->getId() . '/payer');
         }
 
         return $this->view('video.watch', [
@@ -68,32 +60,23 @@ final class VideoController extends BaseController
     }
 
     /**
-     * @param int $id
+     * @param Video $video
      */
-    #[Route('GET', '/video/{id:int}/payer')]
-    public function payer($id): Response
+    #[Route('GET', '/video/{video:App\Model\Video}/payer')]
+    public function payer(Video $video): Response
     {
-        $video = $this->videos->find($id);
-        if (null === $video) {
-            throw new NotFoundException('Vidéo introuvable');
-        }
         if ($this->canAccess($this->requireUser(), $video)) {
-            return $this->redirect('/video/' . $id);
+            return $this->redirect('/video/' . $video->getId());
         }
         return $this->view('video.payer', ['video' => $video]);
     }
 
     /**
-     * @param int $id
+     * @param Video $video
      */
-    #[Route('POST', '/video/{id:int}/payer')]
-    public function postPayer($id, Request $request): Response
+    #[Route('POST', '/video/{video:App\Model\Video}/payer')]
+    public function postPayer(Video $video, Request $request): Response
     {
-        $video = $this->videos->find($id);
-        if (null === $video) {
-            throw new NotFoundException('Vidéo introuvable');
-        }
-
         try {
             $this->payments->payVideo(
                 $this->requireUser(),
@@ -104,26 +87,22 @@ final class VideoController extends BaseController
             );
         } catch (InvalidArgumentException $e) {
             $this->flash->error($e->getMessage());
-            return $this->redirect('/video/' . $id . '/payer');
+            return $this->redirect('/video/' . $video->getId() . '/payer');
         }
 
         $this->flash->success('Votre paiement a bien été pris en compte !');
-        return $this->redirect('/video/' . $id);
+        return $this->redirect('/video/' . $video->getId());
     }
 
     /**
-     * @param int $id
+     * @param Video $video
      */
-    #[Route('POST', '/video/{id:int}/commentaires')]
-    public function ajouterCommentaire($id, Request $request): Response
+    #[Route('POST', '/video/{video:App\Model\Video}/commentaires')]
+    public function ajouterCommentaire(Video $video, Request $request): Response
     {
         $user = $this->requireUser();
-        $video = $this->videos->find($id);
-        if (null === $video) {
-            throw new NotFoundException('Vidéo introuvable');
-        }
         if (!$this->canAccess($user, $video)) {
-            return $this->redirect('/video/' . $id . '/payer');
+            return $this->redirect('/video/' . $video->getId() . '/payer');
         }
 
         $content = trim($this->inputString($request, 'content'));
@@ -135,7 +114,7 @@ final class VideoController extends BaseController
 
         if ('' === $content && null === $note) {
             $this->flash->error('Écrivez un commentaire ou choisissez une note.');
-            return $this->redirect('/video/' . $id);
+            return $this->redirect('/video/' . $video->getId());
         }
 
         if ('' !== $content) {
@@ -144,7 +123,7 @@ final class VideoController extends BaseController
             );
         }
         if (null !== $note) {
-            $this->notes->saveNote($id, (int) $user->getId(), $note);
+            $this->notes->saveNote($video->getId(), (int) $user->getId(), $note);
         }
 
         if ($this->wantsAjax($request)) {
@@ -155,21 +134,17 @@ final class VideoController extends BaseController
         }
 
         $this->flash->success('Votre avis a bien été ajouté, merci !');
-        return $this->redirect('/video/' . $id);
+        return $this->redirect('/video/' . $video->getId());
     }
 
     /**
-     * @param int $id
+     * @param Video $video
      * @param int $commentaireId
      */
-    #[Route('POST', '/video/{id:int}/commentaires/{commentaireId:int}/supprimer')]
-    public function supprimerCommentaire($id, $commentaireId, Request $request): Response
+    #[Route('POST', '/video/{video:App\Model\Video}/commentaires/{commentaireId:int}/supprimer')]
+    public function supprimerCommentaire(Video $video, int $commentaireId, Request $request): Response
     {
         $user = $this->requireUser();
-        $video = $this->videos->find($id);
-        if (null === $video) {
-            throw new NotFoundException('Vidéo introuvable');
-        }
         $this->commentaires->delete($commentaireId, (int) $user->getId());
 
         if ($this->wantsAjax($request)) {
@@ -180,7 +155,7 @@ final class VideoController extends BaseController
         }
 
         $this->flash->success('Votre commentaire a été supprimé.');
-        return $this->redirect('/video/' . $id);
+        return $this->redirect('/video/' . $video->getId());
     }
 
     private function canAccess(User $user, Video $video): bool
