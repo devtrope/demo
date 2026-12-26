@@ -26,7 +26,7 @@ final class ParameterKind
          * so we have to let it pass to make it pass through the Parameter
          * Caster
          */
-        if ($type instanceof ReflectionNamedType) {
+        if ($type instanceof ReflectionNamedType && false === $type->isBuiltin()) {
             /**
              * @var class-string $name
              */
