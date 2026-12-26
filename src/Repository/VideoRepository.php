@@ -49,7 +49,7 @@ final class VideoRepository extends AbstractRepository
         $conditions = [];
 
         if ('' !== $search) {
-            $conditions[] = '(v.title LIKE :search_titre OR v.description LIKE :search_description)';
+            $conditions[] = '(v.title LIKE :search_title OR v.description LIKE :search_description)';
             $parameters['search_title'] = '%' . $search . '%';
             $parameters['search_description'] = '%' . $search . '%';
         }

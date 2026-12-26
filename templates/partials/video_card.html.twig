@@ -2,7 +2,7 @@
     <div class="relative aspect-video overflow-hidden">
         <img src="/{{ video.thumbnail }}" alt="{{ video.title }}" loading="lazy" class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
         <span class="absolute left-3 top-3 rounded-full px-2.5 py-1 text-xs font-semibold text-white shadow" style="background-color: {{ video.topic_color|default('#7c3aed') }}">{{ video.topic_name|default('Divers') }}</span>
-        {% if video.gratuite %}
+        {% if video.free %}
             <span class="absolute right-3 top-3 rounded-full bg-emerald-500 px-2.5 py-1 text-xs font-bold text-white shadow">Gratuit</span>
         {% else %}
             <span class="absolute bottom-3 right-3 rounded-lg bg-slate-950/85 px-2.5 py-1 text-sm font-bold text-white backdrop-blur">{{ video.price }} €</span>

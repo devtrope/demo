@@ -59,8 +59,8 @@ final class SubscriptionRepository extends AbstractRepository
     public function hasAlreadyTrial(int $userId, int $themeId): bool
     {
         return (bool) $this->fetchValue(
-            'SELECT COUNT(*) FROM subscriptions WHERE user_id = :user_id AND theme_id = :v AND is_trial = 1',
-            ['user_id' => $userId, 'theme_id' => $themeId]
+            'SELECT COUNT(*) FROM subscriptions WHERE user_id = :user_id AND type_id = :v AND is_trial = 1',
+            ['user_id' => $userId, 'type_id' => $themeId]
         );
     }
 
