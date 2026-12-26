@@ -12,14 +12,12 @@ use App\Repository\CommentRepository;
 use App\Repository\PurchaseRepository;
 use App\Repository\RatingRepository;
 use App\Repository\SubscriptionRepository;
-use App\Repository\VideoRepository;
 use App\Service\AuthService;
 use App\Service\CsrfService;
 use App\Service\FlashService;
 use App\Service\PaymentService;
 use InvalidArgumentException;
 use Ludens\Http\Attribute\WithMiddleware;
-use Ludens\Http\Exception\NotFoundException;
 use Ludens\Http\Request;
 use Ludens\Http\Response;
 use Ludens\Routing\Attribute\Route;
@@ -31,7 +29,6 @@ final class VideoController extends BaseController
         AuthService $auth,
         FlashService $flash,
         CsrfService $csrf,
-        private VideoRepository $videos,
         private CommentRepository $commentaires,
         private RatingRepository $notes,
         private SubscriptionRepository $abonnements,
@@ -50,7 +47,7 @@ final class VideoController extends BaseController
         $user = $this->requireUser();
         if (!$this->canAccess($user, $video)) {
             $this->flash->error('Ce contenu est payant : achetez-le à l\'unité ou souscrivez un abonnement pour le regarder.');
-            return $this->redirect('/video/' . $video->getId() . '/payer');
+            return Response::redirect('/video/' . $video->getId() . '/payer');
         }
 
         return $this->view('video.watch', [
@@ -66,7 +63,7 @@ final class VideoController extends BaseController
     public function payer(Video $video): Response
     {
         if ($this->canAccess($this->requireUser(), $video)) {
-            return $this->redirect('/video/' . $video->getId());
+            return Response::redirect('/video/' . $video->getId());
         }
         return $this->view('video.payer', ['video' => $video]);
     }
@@ -87,11 +84,11 @@ final class VideoController extends BaseController
             );
         } catch (InvalidArgumentException $e) {
             $this->flash->error($e->getMessage());
-            return $this->redirect('/video/' . $video->getId() . '/payer');
+            return Response::redirect('/video/' . $video->getId() . '/payer');
         }
 
         $this->flash->success('Votre paiement a bien été pris en compte !');
-        return $this->redirect('/video/' . $video->getId());
+        return Response::redirect('/video/' . $video->getId());
     }
 
     /**
@@ -102,7 +99,7 @@ final class VideoController extends BaseController
     {
         $user = $this->requireUser();
         if (!$this->canAccess($user, $video)) {
-            return $this->redirect('/video/' . $video->getId() . '/payer');
+            return Response::redirect('/video/' . $video->getId() . '/payer');
         }
 
         $content = trim($this->inputString($request, 'content'));
@@ -114,7 +111,7 @@ final class VideoController extends BaseController
 
         if ('' === $content && null === $note) {
             $this->flash->error('Écrivez un commentaire ou choisissez une note.');
-            return $this->redirect('/video/' . $video->getId());
+            return Response::redirect('/video/' . $video->getId());
         }
 
         if ('' !== $content) {
@@ -134,7 +131,7 @@ final class VideoController extends BaseController
         }
 
         $this->flash->success('Votre avis a bien été ajouté, merci !');
-        return $this->redirect('/video/' . $video->getId());
+        return Response::redirect('/video/' . $video->getId());
     }
 
     /**
@@ -155,7 +152,7 @@ final class VideoController extends BaseController
         }
 
         $this->flash->success('Votre commentaire a été supprimé.');
-        return $this->redirect('/video/' . $video->getId());
+        return Response::redirect('/video/' . $video->getId());
     }
 
     private function canAccess(User $user, Video $video): bool

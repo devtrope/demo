@@ -156,4 +156,9 @@ final class Response
     {
         return new self()->setBody(json_encode(Normalizer::normalize($data), JSON_THROW_ON_ERROR))->setHeader('Content-Type', 'application/json');
     }
+
+    public static function redirect(string $location): Response
+    {
+        return new self()->setBody('')->setStatus(302)->setHeader('location', $location);
+    }
 }

@@ -33,7 +33,7 @@ final class AuthController extends BaseController
     public function connexion(): Response
     {
         if (null !== $this->auth->user()) {
-            return $this->redirect('/catalogue');
+            return Response::redirect('/catalogue');
         }
         return $this->view('auth.connexion');
     }
@@ -47,23 +47,23 @@ final class AuthController extends BaseController
         $user = '' !== $identifiant ? $this->users->findByIdentifiant($identifiant) : null;
         if (null === $user || !password_verify($password, (string) $user->getPass())) {
             $this->flash->error('Identifiants incorrects, veuillez réessayer.');
-            return $this->redirect('/connexion');
+            return Response::redirect('/connexion');
         }
         if (true !== $user->getConfirm()) {
             $this->flash->error('Votre inscription n\'est pas encore confirmée.');
-            return $this->redirect('/connexion');
+            return Response::redirect('/connexion');
         }
 
         $this->auth->login($user);
         $this->flash->success(sprintf('Content de vous revoir %s !', $user->getFirstName()));
-        return $this->redirect('/catalogue');
+        return Response::redirect('/catalogue');
     }
 
     #[Route('GET', '/inscription')]
     public function inscription(): Response
     {
         if (null !== $this->auth->user()) {
-            return $this->redirect('/catalogue');
+            return Response::redirect('/catalogue');
         }
         return $this->view('auth.inscription');
     }
@@ -105,7 +105,7 @@ final class AuthController extends BaseController
             foreach ($errors as $error) {
                 $this->flash->error($error);
             }
-            return $this->redirect('/inscription');
+            return Response::redirect('/inscription');
         }
 
         $code = (string) random_int(1000, 9999);
@@ -122,14 +122,14 @@ final class AuthController extends BaseController
         $_SESSION['confirmation_user_id'] = $user->getId();
         $this->mailer->sendConfirmationCode($user, $code);
 
-        return $this->redirect('/confirmation');
+        return Response::redirect('/confirmation');
     }
 
     #[Route('GET', '/confirmation')]
     public function confirmation(): Response
     {
         if (!isset($_SESSION['confirmation_user_id'])) {
-            return $this->redirect('/inscription');
+            return Response::redirect('/inscription');
         }
         return $this->view('auth.confirmation');
     }
@@ -142,27 +142,27 @@ final class AuthController extends BaseController
         $user = $userId > 0 ? $this->users->find($userId) : null;
         if (null === $user) {
             unset($_SESSION['confirmation_user_id']);
-            return $this->redirect('/inscription');
+            return Response::redirect('/inscription');
         }
 
         $code = trim($this->inputString($request, 'code'));
         if (!hash_equals((string) $user->getConfirmKey(), $code)) {
             $this->flash->error('Le code rentré est incorrect.');
-            return $this->redirect('/confirmation');
+            return Response::redirect('/confirmation');
         }
 
         $this->users->confirmAccount((int) $user->getId());
         $this->auth->login($user);
         unset($_SESSION['confirmation_user_id']);
         $this->flash->success('Votre compte est confirmé, bienvenue parmi nous !');
-        return $this->redirect('/catalogue');
+        return Response::redirect('/catalogue');
     }
 
     #[Route('POST', '/deconnexion')]
     public function deconnexion(): Response
     {
         $this->auth->logout();
-        return $this->redirect('/');
+        return Response::redirect('/');
     }
 
     #[Route('GET', '/mot-de-passe-oublie')]
@@ -185,14 +185,14 @@ final class AuthController extends BaseController
 
         $_SESSION['reset_mail'] = $mail;
         $this->flash->success('Si un compte correspond à cette adresse, un code de réinitialisation vient d\'être envoyé.');
-        return $this->redirect('/reinitialisation');
+        return Response::redirect('/reinitialisation');
     }
 
     #[Route('GET', '/reinitialisation')]
     public function reset(): Response
     {
         if (!isset($_SESSION['reset_mail'])) {
-            return $this->redirect('/mot-de-passe-oublie');
+            return Response::redirect('/mot-de-passe-oublie');
         }
         return $this->view('auth.reset');
     }
@@ -201,7 +201,7 @@ final class AuthController extends BaseController
     public function postReset(Request $request): Response
     {
         if (!isset($_SESSION['reset_mail'])) {
-            return $this->redirect('/mot-de-passe-oublie');
+            return Response::redirect('/mot-de-passe-oublie');
         }
 
         $resetMail = $_SESSION['reset_mail'];
@@ -212,21 +212,21 @@ final class AuthController extends BaseController
 
         if (null === $user || !hash_equals((string) $user->getResetKey(), hash('sha256', $code))) {
             $this->flash->error('Le code rentré est incorrect.');
-            return $this->redirect('/reinitialisation');
+            return Response::redirect('/reinitialisation');
         }
         $expires = $user->getResetExpires();
         if (null === $expires || $expires < new DateTimeImmutable()) {
             $this->flash->error('Ce code a expiré, veuillez en demander un nouveau.');
-            return $this->redirect('/mot-de-passe-oublie');
+            return Response::redirect('/mot-de-passe-oublie');
         }
         if (strlen($pass) < 8 || $pass !== $pass2) {
             $this->flash->error('Les mots de passe doivent contenir au moins 8 caractères et être identiques.');
-            return $this->redirect('/reinitialisation');
+            return Response::redirect('/reinitialisation');
         }
 
         $this->users->resetPassword((int) $user->getId(), password_hash($pass, PASSWORD_DEFAULT));
         unset($_SESSION['reset_mail']);
         $this->flash->success('Votre mot de passe a été réinitialisé, vous pouvez vous connecter.');
-        return $this->redirect('/connexion');
+        return Response::redirect('/connexion');
     }
 }

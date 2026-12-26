@@ -14,7 +14,6 @@ use App\Service\FlashService;
 use App\Service\PaymentService;
 use InvalidArgumentException;
 use Ludens\Http\Attribute\WithMiddleware;
-use Ludens\Http\Exception\NotFoundException;
 use Ludens\Http\Request;
 use Ludens\Http\Response;
 use Ludens\Routing\Attribute\Route;
@@ -52,16 +51,16 @@ final class AbonnementController extends BaseController
         $user = $this->requireUser();
         if (($formule->getTrial() ?? 0) <= 0) {
             $this->flash->error('Cette formule ne propose pas de période d\'essai.');
-            return $this->redirect('/abonnement');
+            return Response::redirect('/abonnement');
         }
         if ($this->abonnements->hasAlreadyTrial((int) $user->getId(), $formule->getId())) {
             $this->flash->error('Vous avez déjà beneficié de la période d\'essai de cette formule.');
-            return $this->redirect('/abonnement');
+            return Response::redirect('/abonnement');
         }
 
         $this->payments->startTrial($user, $formule);
         $this->flash->success(sprintf('Votre essai gratuit de %d jours a commencé !', $formule->getTrial()));
-        return $this->redirect('/abonnement');
+        return Response::redirect('/abonnement');
     }
 
     /**
@@ -89,11 +88,11 @@ final class AbonnementController extends BaseController
             );
         } catch (InvalidArgumentException $e) {
             $this->flash->error($e->getMessage());
-            return $this->redirect('/abonnement/' . $formule->getId() . '/payer');
+            return Response::redirect('/abonnement/' . $formule->getId() . '/payer');
         }
 
         $this->flash->success('Votre paiement a bien été pris en compte, votre abonnement est actif !');
-        return $this->redirect('/abonnement');
+        return Response::redirect('/abonnement');
     }
 
     #[Route('POST', '/abonnement/resilier')]
@@ -101,6 +100,6 @@ final class AbonnementController extends BaseController
     {
         $this->abonnements->stopActiveForUser((int) $this->requireUser()->getId());
         $this->flash->success('Votre abonnement a été résilié.');
-        return $this->redirect('/abonnement');
+        return Response::redirect('/abonnement');
     }
 }

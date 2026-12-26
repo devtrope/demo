@@ -62,16 +62,16 @@ final class ProfilController extends BaseController
 
         if (false === filter_var($mail, FILTER_VALIDATE_EMAIL)) {
             $this->flash->error('L\'adresse mail rentrée n\'est pas valide.');
-            return $this->redirect('/profil');
+            return Response::redirect('/profil');
         }
         if ($this->users->mailBelongsToAnotherUser($mail, $userId)) {
             $this->flash->error('Cette adresse mail est déjà utilisée par un autre compte.');
-            return $this->redirect('/profil');
+            return Response::redirect('/profil');
         }
 
         $this->users->updateMail($userId, $mail);
         $this->flash->success('Votre adresse mail a été mise à jour.');
-        return $this->redirect('/profil');
+        return Response::redirect('/profil');
     }
 
     #[Route('POST', '/profil/photo')]
@@ -91,7 +91,7 @@ final class ProfilController extends BaseController
             $this->flash->error($e->getMessage());
         }
 
-        return $this->redirect('/profil');
+        return Response::redirect('/profil');
     }
 
     #[Route('POST', '/profil/supprimer')]
@@ -100,6 +100,6 @@ final class ProfilController extends BaseController
         $user = $this->requireUser();
         $this->users->deleteUser((int) $user->getId());
         $this->auth->logout();
-        return $this->redirect('/');
+        return Response::redirect('/');
     }
 }

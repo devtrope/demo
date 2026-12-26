@@ -29,7 +29,7 @@ final class HomeController extends BaseController
     public function index(): Response
     {
         if (null !== $this->auth->user()) {
-            return $this->redirect('/catalogue');
+            return Response::redirect('/catalogue');
         }
         return $this->view('home.index', [
             'latest' => $this->videos->latestFree(),
